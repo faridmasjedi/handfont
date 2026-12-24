@@ -1,12 +1,13 @@
 name: Release drafter
 
 # Every merge to main updates a draft release (and its draft tag, e.g. v0.2.0) with the changes since the last release.
-# Publishing that draft runs the "Release" workflow.
+# Publishing that draft runs the "Release" workflow. On pull requests the same step runs as a dry run, to check the settings.
 on:
   push:
     branches: [main]
   pull_request:
     types: [opened, reopened, synchronize]
+    paths: ['.github/release-drafter.yml', '.github/workflows/release-drafter.yml']
 
 permissions:
   contents: read
@@ -26,11 +27,11 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write       # create or update the draft release
-      pull-requests: write  # label pull requests
+      pull-requests: read
     steps:
-      - uses: release-drafter/release-drafter@v6
+      - uses: release-drafter/release-drafter@v8
         with:
           config-name: release-drafter.yml
-          disable-releaser: ${{ github.event_name == 'pull_request' }}
+          dry-run: ${{ github.event_name == 'pull_request' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

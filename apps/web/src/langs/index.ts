@@ -1,9 +1,9 @@
 // Languages: each one is data (its letters, forms, keyboard, sample). Joined scripts (Persian, Arabic) have
 // letter forms; the others (English, Russian, your own keyboard) have one shape per character.
-import { fa, faExtras, keyboardRows, slotsFor, slotKeyAt as faKeyAt, formNames, type GlyphSlot, type LangPack, type LetterDef } from './fa'
+import { fa, faExtras, symbolExtras, markExtras, keyboardRows, slotsFor, slotKeyAt as faKeyAt, formNames, type GlyphSlot, type LangPack, type LetterDef } from './fa'
 
 export type KeyRows = (number | 'lam-alef')[][]
-export interface Layer { name: string; rows: KeyRows }
+export interface Layer { name: string; rows: KeyRows; ltr?: boolean } // ltr: symbols pages read left to right even in a right-to-left language
 export interface Lang {
   id: string
   name: string
@@ -11,6 +11,7 @@ export interface Lang {
   sample: string
   joins: boolean // letters change shape and connect (Persian, Arabic)
   capture: boolean // the "Write a page" photo feature exists for it
+  grid?: boolean // ... and it works on a sheet of single characters (scripts whose letters do not join)
   slots: GlyphSlot[]
   layers: Layer[]
   keyAt: (text: string, i: number) => string | null
@@ -38,9 +39,20 @@ function joinKeyAt(pack: LangPack, extras: { code: number }[], alias: Record<num
   }
 }
 
+// Keyboard pages with every symbol, shared by the joined scripts (and used as the base of the others)
+const chars = (s: string) => [...s.replace(/ /g, '')].map((c) => c.codePointAt(0)!)
+const SYMBOL_PAGES: { name: string; rows: string[] }[] = [
+  { name: '! ? @', rows: ['. ، ؛ ؟ !', '" # $ % & \' ( )', '* + , - / : ; < = >', '? @ [ \\ ] ^ _ ` { |', '} ~ « » ‹ › “ ” ‘ ’'] },
+  { name: '© € ¶', rows: ['„ – — … • · † ‡ § ¶', '© ® ™ ° ± × ÷ € £ ¥', '¢ № ¿ ¡ ‰ ² ³ ½ ¼ ¾ µ', '٪ ٫ ٬'] },
+]
+// Numbers live on one page of their own (not on the letters page and not among the symbols)
+const numbersLayer = (...rows: string[]): Layer => ({ name: '123', rows: rows.map(chars), ltr: true })
+const marksLayer: Layer = { name: 'Marks', rows: [[0x064e, 0x064f, 0x0650, 0x064b, 0x064c, 0x064d], [0x0651, 0x0652, 0x0653, 0x0654, 0x0655, 0x0670]], ltr: true }
+const symbolLayers: Layer[] = SYMBOL_PAGES.map((p) => ({ name: p.name, rows: p.rows.map(chars), ltr: true }))
+
 const persian: Lang = {
   id: 'fa', name: 'فارسی (Farsi)', rtl: true, sample: fa.sample, joins: true, capture: true,
-  slots: slotsFor(fa), layers: [{ name: 'فارسی', rows: keyboardRows }], keyAt: faKeyAt,
+  slots: slotsFor(fa), layers: [{ name: 'فارسی', rows: keyboardRows }, numbersLayer('۱۲۳۴۵۶۷۸۹۰'), marksLayer, ...symbolLayers], keyAt: faKeyAt,
 }
 
 const arPack: LangPack = {
@@ -61,21 +73,22 @@ const arPack: LangPack = {
     ...Array.from({ length: 10 }, (_, i) => ({ code: 0x0660 + i, label: String(i) })),
     { code: 0x060c, label: '،' }, { code: 0x061f, label: '؟' }, { code: 0x002e, label: '.' },
     { code: 0xfefb, label: 'لا (isolated)' }, { code: 0xfefc, label: 'لا (final)' },
+    ...symbolExtras,
+    ...markExtras,
   ],
   tall: new Set([0x0627, 0x0622, 0x0623, 0x0625, 0x0644, 0x0643, 0x0637, 0x0638]),
   hanging: new Set([0x062c, 0x062d, 0x062e, 0x0639, 0x063a, 0x0631, 0x0632, 0x0648, 0x0624, 0x0642, 0x0646, 0x064a, 0x0649, 0x0633, 0x0634, 0x0635, 0x0636, 0x0645, 0x0641, 0x060c]),
   digits: [0x0660, 0x0669],
 }
 const arRows: KeyRows = [
-  [0x0661, 0x0662, 0x0663, 0x0664, 0x0665, 0x0666, 0x0667, 0x0668, 0x0669, 0x0660],
   [0x0636, 0x0635, 0x062b, 0x0642, 0x0641, 0x063a, 0x0639, 0x0647, 0x062e, 0x062d, 0x062c, 0x062f],
   [0x0634, 0x0633, 0x064a, 0x0628, 0x0644, 0x0627, 0x062a, 0x0646, 0x0645, 0x0643, 0x0637, 0x0630],
   [0x0626, 0x0621, 0x0624, 0x0631, 0x0649, 0x0629, 0x0648, 0x0632, 0x0638, 0x0623, 0x0625, 0x0622],
-  [0x060c, 0x061f, 0x002e, 'lam-alef'],
+  ['lam-alef'],
 ]
 const arabic: Lang = {
   id: 'ar', name: arPack.name, rtl: true, sample: arPack.sample, joins: true, capture: false,
-  slots: slotsFor(arPack), layers: [{ name: 'العربية', rows: arRows }], keyAt: joinKeyAt(arPack, arPack.extras!),
+  slots: slotsFor(arPack), layers: [{ name: 'العربية', rows: arRows }, numbersLayer('١٢٣٤٥٦٧٨٩٠'), marksLayer, ...symbolLayers], keyAt: joinKeyAt(arPack, arPack.extras!),
 }
 
 // ---------- one shape per character ----------
@@ -108,18 +121,24 @@ function simpleKeyAt(slots: GlyphSlot[]) {
 function simpleLang(id: string, name: string, rtl: boolean, sample: string, layers: { name: string; rows: string[] }[]): Lang {
   const ls: Layer[] = layers.map((l) => ({ name: l.name, rows: l.rows.map((r) => cps(r.replace(/ /g, ''))) }))
   const slots = simpleSlots(ls.flatMap((l) => l.rows.flat() as number[]))
-  return { id, name, rtl, sample, joins: false, capture: false, slots, layers: ls, keyAt: simpleKeyAt(slots) }
+  return { id, name, rtl, sample, joins: false, capture: true, grid: true, slots, layers: ls, keyAt: simpleKeyAt(slots) }
 }
 
 const english = simpleLang('en', 'English', false, 'Hello world, this is my handwriting. 0123 Quick brown fox!', [
-  { name: 'abc', rows: ['1234567890', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'] },
+  { name: 'abc', rows: ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'] },
+  { name: '123', rows: ['1234567890'] },
   { name: 'ABC', rows: ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'] },
-  { name: '. , ! ?', rows: ['. , ! ? \' " - : ;', '( ) [ ] { } / \\ |', '@ # & % $ * + = _ ~ < >'] },
+  { name: '. , ! ?', rows: ['. , ! ? \' " - : ;', '( ) [ ] { } / \\ |', '@ # & % $ * + = _ ~ < >', '^ ` « » ‹ › “ ” ‘ ’ „'] },
+  { name: '© € ¶', rows: ['– — … • · † ‡ § ¶ °', '© ® ™ ± × ÷ € £ ¥ ¢', '¿ ¡ ‰ № ² ³ ½ ¼ ¾ µ'] },
+  { name: 'é ü ñ', rows: ['à á â ã ä å æ ç è é', 'ê ë ì í î ï ñ ò ó ô', 'õ ö ø œ ù ú û ü ý ÿ ß'] },
+  { name: 'É Ü Ñ', rows: ['À Á Â Ã Ä Å Æ Ç È É', 'Ê Ë Ì Í Î Ï Ñ Ò Ó Ô', 'Õ Ö Ø Œ Ù Ú Û Ü Ý Ÿ'] },
 ])
 const russian = simpleLang('ru', 'Русский (Russian)', false, 'Привет, мир! Это мой почерк. 0123', [
-  { name: 'абв', rows: ['1234567890', 'йцукенгшщзхъ', 'фывапролджэё', 'ячсмитьбю'] },
+  { name: 'абв', rows: ['йцукенгшщзхъ', 'фывапролджэё', 'ячсмитьбю'] },
+  { name: '123', rows: ['1234567890'] },
   { name: 'АБВ', rows: ['ЙЦУКЕНГШЩЗХЪ', 'ФЫВАПРОЛДЖЭЁ', 'ЯЧСМИТЬБЮ'] },
-  { name: '. , ! ?', rows: ['. , ! ? \' " - : ;', '( ) / @ # & % $ * + ='] },
+  { name: '. , ! ?', rows: ['. , ! ? \' " - : ;', '( ) [ ] { } / \\ |', '@ # & % $ * + = _ ~ < >', '^ ` « » „ “ ” ‘ ’ №'] },
+  { name: '© € ¶', rows: ['– — … • · † ‡ § ¶ °', '© ® ™ ± × ÷ € £ ¥ ¢', '¿ ¡ ‰ ² ³ ½ ¼ ¾ µ'] },
 ])
 
 // ---------- your own keyboard ----------
@@ -130,7 +149,7 @@ export function customLang(cfg: CustomCfg): Lang {
   const layer = (k: 'n' | 's') => PHYSICAL.map((row) => [...row].map((ch) => cfg.keys[ch]?.[k]).filter(Boolean).map((c) => c!.codePointAt(0)!)).filter((r) => r.length)
   const rows: Layer[] = [{ name: 'normal', rows: layer('n') }, { name: 'shift', rows: layer('s') }].filter((l) => l.rows.length)
   const slots = simpleSlots(rows.flatMap((l) => l.rows.flat() as number[]))
-  return { id: 'custom', name: cfg.name || 'My language', rtl: cfg.rtl, sample: slots.slice(0, 24).map((s) => s.label).join(''), joins: false, capture: false, slots, layers: rows.length ? rows : [{ name: 'normal', rows: [] }], keyAt: simpleKeyAt(slots) }
+  return { id: 'custom', name: cfg.name || 'My language', rtl: cfg.rtl, sample: slots.slice(0, 24).map((s) => s.label).join(''), joins: false, capture: slots.length > 0, grid: true, slots, layers: rows.length ? rows : [{ name: 'normal', rows: [] }], keyAt: simpleKeyAt(slots) }
 }
 export const loadCustom = (): CustomCfg => {
   try { return { ...emptyCustom(), ...JSON.parse(localStorage.getItem('handfont:custom') ?? '{}') } } catch { return emptyCustom() }

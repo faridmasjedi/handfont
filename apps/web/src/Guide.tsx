@@ -19,6 +19,7 @@ export const GUIDE: Topic[] = [
     id: 'letters', icon: '🔠', title: 'The Letters tab',
     intro: 'The keyboard is your list of work. Click a key to draw that letter.',
     items: [
+      { h: 'Pages of the keyboard', t: 'Under the keys there are page tabs: the letters, a 123 page with the digits of that language, then symbols and more symbols (and accents for English). Digits are only on the 123 page, so each one appears in one place.' },
       { h: 'Key colours', t: 'White: nothing drawn. Yellow: some forms drawn. Green: every form drawn. The little dots under a key show each form.' },
       { h: 'Forms of a letter', t: 'Joining letters have Alone, Start, Middle and End. Click a key and choose a form. A letter that never joins has just one.' },
       { h: 'Your handwriting on the keys', t: 'Keys you have drawn show your own handwriting.' },
@@ -31,9 +32,9 @@ export const GUIDE: Topic[] = [
     intro: 'Click a key and a window opens: the drawing pad on the left, controls on the right in tabs.',
     items: [
       { h: 'Top row', t: 'Undo and redo (also Cmd/Ctrl+Z), Clear, and Photo (use a picture as the base of the letter). These work on every tab.' },
-      { h: 'Draw tab: Pen, Eraser, Shape, Fill', t: 'Pen draws, Eraser rubs out, Shape draws a line, box, oval or a smooth curve (hold Shift for straight, square or round; tick Filled for solid shapes), Fill fills a closed outline or empties a filled one.' },
-      { h: 'Brushes', t: 'Pen (round), Pencil, Marker, Brush (thin when you move fast), Calligraphy (flat nib with an angle). Artistic ones: Watercolour (dark rim, pale middle), Spray (soft mist), Charcoal (grainy, ragged), Dry brush (streaks), Sketch (loose pencil lines), Dotted line.' },
-      { h: 'Brush size', t: 'The slider next to the brush list sets the size, for the eraser too.' },
+      { h: 'Draw tab: Brush, Eraser, Shape, Fill', t: 'Brush draws with the brush type you choose below it, Eraser rubs out, Shape draws a line, box, oval or a smooth curve (hold Shift for straight, square or round; tick Filled for solid shapes), Fill fills a closed outline or empties a filled one.' },
+      { h: 'Brushes', t: 'Pen (round, even), Pencil, Marker, Ink brush (thin when you move fast), Calligraphy (flat nib with an angle). Artistic ones: Watercolour (dark rim, pale middle), Spray (soft mist), Charcoal (grainy, ragged), Dry brush (streaks), Sketch (loose pencil lines), Dotted line.' },
+      { h: 'Brush size', t: 'The slider next to the brush list sets the size, for the eraser too. Your choice of brush, size, nib angle and shape stays the same from letter to letter until you change it.' },
       { h: 'The writing line', t: 'The red dashed line is where the letter sits. Drag its ⇕ handle up or down to move the letter relative to the line. Write on the line so letters line up in words.' },
       { h: 'Start and End dots', t: 'Green Start (right) and red End (left) show where the letter joins its neighbours. Drag them to where the letter really begins and ends. They appear once the letter is saved.' },
       { h: 'Save, Save & next', t: 'Save keeps the letter. Save & next keeps it and opens the next letter, so you can draw the whole alphabet in order.' },
@@ -65,7 +66,7 @@ export const GUIDE: Topic[] = [
     id: 'size', icon: '⇕', title: 'Size and boldness of one letter',
     intro: 'The Size tab fine-tunes a single letter.',
     items: [
-      { h: 'Size', t: '50–180%. Makes this one letter bigger or smaller than the others.' },
+      { h: 'Size', t: '10–200%. Makes this one letter bigger or smaller than the others.' },
       { h: 'Boldness', t: 'Thicker or thinner strokes for this letter only. Reset both puts them back.' },
       { h: 'Note', t: 'These apply once the letter is saved. “Same size for all letters” in the Style tab overrides single-letter sizes.' },
     ],
@@ -94,12 +95,36 @@ export const GUIDE: Topic[] = [
     ],
   },
   {
+    id: 'languages', icon: '🌍', title: 'Other languages and your own alphabet',
+    intro: 'HandFont is not only for Farsi. Pick the way that fits your language.',
+    items: [
+      { h: 'A. Your language is in the list', t: 'Open the language list at the top of the side menu and choose Farsi, Arabic, English (with accents for French, Spanish, German and more) or Russian. The page reloads with that keyboard. Each language keeps its own letters and its own saved work, so you can switch back and forth.' },
+      { h: 'B. Start from a font you already have (any language)', t: '1) Choose the closest language, or My own keyboard (see C). 2) Create ▾ → From a font. 3) Pick a font installed on your computer, or press “Choose a font file…” and select a .ttf, .otf or .woff file. 4) Press “Fill the whole keyboard”. Every key now holds that font’s letter as a drawing. 5) Click any key and change it with the drawing tools, or replace it with your own handwriting. A font only fills the characters it contains; the rest are borrowed from other fonts or stay empty. Chrome and Edge can list your installed fonts; in other browsers choose the font file.' },
+      { h: 'C. Your language is not in the list: My own keyboard', t: '1) Choose “⌨ My own keyboard” in the language list. 2) Create ▾ → Set up keys. 3) Give the language a name and tick “Writes right to left” if it does. 4) The window shows a keyboard with two boxes on every key: the normal character and the Shift character. Type a character into a box, or pick it from the character grid of a font (Show fonts on this computer, or Choose a font file). 5) Quicker: paste your whole alphabet into the long box and press “Fill keys in order”. 6) Press “Save keyboard”. 7) Your keys now appear on the Letters tab. Draw each one (Draw every letter by hand), or fill them with From a font, then adjust.' },
+      { h: 'What a custom keyboard does and does not do', t: 'Every character gets one shape, placed exactly where you draw it against the writing line, so tall letters, capitals and tails stay where you put them. Letters that change shape and join (like Persian) are only built in for Farsi and Arabic.' },
+      { h: 'Change the keys later', t: 'Open Create ▾ → Set up keys again. Characters you already drew stay; new keys are added.' },
+      { h: 'Write a page in English, Russian or your own keyboard', t: 'Create ▾ → Write a page shows a sheet: first a row of three small letters (x o a) that sets the size of your writing, then the characters of the keyboard pages you tick, 8 to a row. Write the rows on plain paper in the same order, one row of the sheet on one row of the paper, with a clear gap (about a finger’s width) between characters. Take a photo, draw a box round each row or press “Find the rows automatically”, then tick the characters to add. A character written in two pieces (an i with its dot, = or !) is kept together. If a row does not split cleanly, the app says so and does not tick it: write that row again with more space. Improve and Compare with my photos are for Farsi only.' },
+    ],
+  },
+  {
+    id: 'symbols', icon: '❗', title: 'Symbols and punctuation',
+    intro: 'Every language has pages of symbols next to its letters, so nothing is missing.',
+    items: [
+      { h: 'Where they are', t: 'On the Letters tab, under the keyboard, use the page tabs (for example “! ? 123”, “© € ¶”). Farsi and Arabic have them too.' },
+      { h: 'What is included', t: 'All keyboard symbols: ! " # $ % & \' ( ) * + , - . / : ; < = > ? @ [ \\ ] ^ _ ` { | } ~ Typographic marks: « » ‹ › “ ” ‘ ’ „ – — … • · † ‡ § ¶ © ® ™ ° ± × ÷ € £ ¥ ¢ № ¿ ¡ ‰ and fractions and superscripts (² ³ ½ ¼ ¾ µ). Farsi and Arabic: ، ؛ ؟ ٪ ٫ ٬ and the vowel marks. Digits are on the 123 page: Persian ۰–۹ for Farsi, Arabic-Indic ٠–٩ for Arabic, and 0–9 for English and Russian. Farsi and Arabic do not carry English digits.' },
+      { h: 'Accents', t: 'English also has the accented letters of the main European languages: à á â ã ä å æ ç è é ê ë ì í î ï ñ ò ó ô õ ö ø œ ù ú û ü ý ÿ ß and the capitals, on the “é ü ñ” and “É Ü Ñ” pages.' },
+      { h: 'Where a symbol sits', t: 'Symbols stay where you draw them against the writing line: draw a quote mark high, a comma below the line. The pad shows guide lines for the height of small letters, capitals and tails.' },
+      { h: 'Vowel marks (Farsi and Arabic)', t: 'The Marks page has fatha, damma, kasra, the three tanwin, shadda, sukun, maddah, hamza above and below, and the superscript alef. Draw each one once (or use From a font, which brings the font’s own marks). The font puts every mark above or below whatever letter it follows, centred on that letter, and a vowel on a letter with a shadda sits on top of the shadda.' },
+      { h: 'Not included yet', t: 'The stretching line (tatweel, ـ).' },
+    ],
+  },
+  {
     id: 'create', icon: '✨', title: 'Create menu',
     intro: 'Four ways to fill the keyboard.',
     items: [
       { h: 'Draw every letter by hand', t: 'Opens the first empty letter. Draw, press Save & next, and carry on through the keyboard.' },
       { h: 'From a font', t: 'Pick a font installed on your computer (Chrome lists them; or choose a font file). Its letters fill the whole keyboard as drawings you can change with every tool. Letters the font lacks are borrowed from other installed fonts. Then replace letters with your own.' },
-      { h: 'Write a page', t: 'The app gives you words to write on paper. Take a photo, mark where each word is (or let it find them), and it cuts out the letters. Letters it is unsure about are shown in red; fix them from the word, or write them again in the next round.' },
+      { h: 'Write a page', t: 'For Farsi the app gives you words to write on paper (English, Russian and your own keyboard use a sheet of characters, see Other languages). Take a photo, mark where each word is (or let it find them), and it cuts out the letters. Letters it is unsure about are shown in red; fix them from the word, or write them again in the next round.' },
       { h: 'I already have a photo of my writing', t: 'Inside Write a page. Upload a photo and type what is written on it, then mark the words as above.' },
       { h: 'Import a font', t: 'Open a font made with HandFont. Your drawings, sizes and settings come back so you can keep editing.' },
       { h: 'Set up keys', t: 'Only for My own keyboard: choose which character each key makes, to make a font for any alphabet.' },

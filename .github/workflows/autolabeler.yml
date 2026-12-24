@@ -1,0 +1,17 @@
+name: Label pull requests
+
+# Labels (feature, fix, docs ...) decide the version number and the sections of the release notes.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: release-drafter/release-drafter/autolabeler@v8

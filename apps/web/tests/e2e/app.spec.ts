@@ -132,3 +132,34 @@ test('a project can be saved and opened again', async ({ page }) => {
   await expect(page.locator('.stat', { hasText: 'Letters drawn' })).toContainText('1')
   await expect(page.locator('.name')).toHaveValue('Round trip')
 })
+
+test('the chosen brush stays when you move to another letter', async ({ page }) => {
+  await openLetter(page)
+  await page.locator('.toolbar select').selectOption('charcoal')
+  await page.getByRole('button', { name: /^(Cancel|Close)$/ }).click()
+  await page.locator('.key', { hasText: 'ا' }).first().click()
+  await page.locator('.popover .form').first().click()
+  await expect(page.locator('.toolbar select')).toHaveValue('charcoal')
+})
+
+test('numbers are on their own keyboard page, once', async ({ page }) => {
+  const pages = await page.locator('.layers button').allTextContents()
+  expect(pages).toContain('123')
+  // not among the letters
+  const onLetters = await page.locator('.key .kl').allTextContents()
+  expect(onLetters.filter((t) => /^[0-9۰-۹]$/.test(t))).toHaveLength(0)
+  await page.locator('.layers button', { hasText: '123' }).click()
+  expect(await page.locator('.key').count()).toBe(10) // Persian digits only
+})
+
+test('English has a sheet-style "Write a page" and no word-photo menu', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('handfont:lang', 'en'))
+  await page.reload()
+  await expect(page.locator('.key').first()).toBeVisible()
+  await expect(page.locator('.menu > button', { hasText: /Improve/ })).toHaveCount(0)
+  await openMenu(page, /Create/)
+  await page.locator('.menulist button', { hasText: 'Write a page' }).click()
+  await expect(page.locator('.paper .gridrow').first()).toContainText('x o a') // the reference row comes first
+  expect(await page.locator('.paper .gridrow').count()).toBeGreaterThan(5)
+  await expect(page.locator('.modal .chips label', { hasText: 'abc' }).first()).toBeVisible()
+})

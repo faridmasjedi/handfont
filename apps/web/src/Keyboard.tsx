@@ -84,7 +84,7 @@ export function Keyboard({ layers, rtl, slots, store, onPick, onInsert, hand }: 
       )}
       {!rows.length && <p className="sub">No keys yet. Press “⌨ Set up keys” in the top bar.</p>}
       {rows.map((row, i) => (
-        <div className="krow" key={i} dir={rtl ? 'rtl' : 'ltr'}>
+        <div className="krow" key={i} dir={rtl && !layers[Math.min(layer, layers.length - 1)]?.ltr ? 'rtl' : 'ltr'}>
           {row.map((g) => {
             const done = g.slots.filter((s) => store[s.key]).length
             const state = done === 0 ? 'none' : done === g.slots.length ? 'full' : 'part'
@@ -127,7 +127,7 @@ export function Keyboard({ layers, rtl, slots, store, onPick, onInsert, hand }: 
               )
             })}
           </div>
-          <button className="link" onClick={() => { onInsert(open.group.label === 'لا' ? 'لا' : open.group.label); setOpen(null) }}>
+          <button className="link" onClick={() => { onInsert(open.group.label.replace('\u25cc', '')); setOpen(null) }}>
             Type “{open.group.label}” in the text box
           </button>
         </div>
