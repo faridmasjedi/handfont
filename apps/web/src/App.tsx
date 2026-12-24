@@ -649,6 +649,7 @@ export default function App() {
             setMode('exact') // a font's outlines go in as they are; the other styles would re-draw them
           }}
           onClose={() => setSysFonts(false)}
+          onSetup={() => { setSysFonts(false); setCustomOpen(true) }}
         />
       )}
       {capture && LANG.grid && (
