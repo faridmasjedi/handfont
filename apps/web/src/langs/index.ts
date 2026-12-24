@@ -11,6 +11,7 @@ export interface Lang {
   sample: string
   joins: boolean // letters change shape and connect (Persian, Arabic)
   capture: boolean // the "Write a page" photo feature exists for it
+  grid?: boolean // ... and it works on a sheet of single characters (scripts whose letters do not join)
   slots: GlyphSlot[]
   layers: Layer[]
   keyAt: (text: string, i: number) => string | null
@@ -120,7 +121,7 @@ function simpleKeyAt(slots: GlyphSlot[]) {
 function simpleLang(id: string, name: string, rtl: boolean, sample: string, layers: { name: string; rows: string[] }[]): Lang {
   const ls: Layer[] = layers.map((l) => ({ name: l.name, rows: l.rows.map((r) => cps(r.replace(/ /g, ''))) }))
   const slots = simpleSlots(ls.flatMap((l) => l.rows.flat() as number[]))
-  return { id, name, rtl, sample, joins: false, capture: false, slots, layers: ls, keyAt: simpleKeyAt(slots) }
+  return { id, name, rtl, sample, joins: false, capture: true, grid: true, slots, layers: ls, keyAt: simpleKeyAt(slots) }
 }
 
 const english = simpleLang('en', 'English', false, 'Hello world, this is my handwriting. 0123 Quick brown fox!', [
@@ -148,7 +149,7 @@ export function customLang(cfg: CustomCfg): Lang {
   const layer = (k: 'n' | 's') => PHYSICAL.map((row) => [...row].map((ch) => cfg.keys[ch]?.[k]).filter(Boolean).map((c) => c!.codePointAt(0)!)).filter((r) => r.length)
   const rows: Layer[] = [{ name: 'normal', rows: layer('n') }, { name: 'shift', rows: layer('s') }].filter((l) => l.rows.length)
   const slots = simpleSlots(rows.flatMap((l) => l.rows.flat() as number[]))
-  return { id: 'custom', name: cfg.name || 'My language', rtl: cfg.rtl, sample: slots.slice(0, 24).map((s) => s.label).join(''), joins: false, capture: false, slots, layers: rows.length ? rows : [{ name: 'normal', rows: [] }], keyAt: simpleKeyAt(slots) }
+  return { id: 'custom', name: cfg.name || 'My language', rtl: cfg.rtl, sample: slots.slice(0, 24).map((s) => s.label).join(''), joins: false, capture: slots.length > 0, grid: true, slots, layers: rows.length ? rows : [{ name: 'normal', rows: [] }], keyAt: simpleKeyAt(slots) }
 }
 export const loadCustom = (): CustomCfg => {
   try { return { ...emptyCustom(), ...JSON.parse(localStorage.getItem('handfont:custom') ?? '{}') } } catch { return emptyCustom() }

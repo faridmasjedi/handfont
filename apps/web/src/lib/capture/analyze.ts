@@ -211,7 +211,7 @@ function cutPiece(
 }
 
 /** Draw some ink pixels (photo coordinates) onto a fresh pad canvas, sitting on the baseline. */
-function toPad(
+export function toPad(
   pts: number[],
   w: number,
   baseline: number,

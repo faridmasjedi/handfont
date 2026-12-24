@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Editor, sampleFor, type Draft } from './Editor'
 import { Keyboard } from './Keyboard'
 import { Capture } from './Capture'
+import { GridCapture } from './GridCapture'
 import { learnStyle, pointMap, restyle } from './lib/restyle'
 import { listPhotos, packPhotos, savePhoto, unpackPhotos, type PackedPhoto, type StoredPhoto } from './lib/photoStore'
 import { AddPhoto } from './AddPhoto'
@@ -463,7 +464,7 @@ export default function App() {
                 </div>
               )}
             </div>
-            {LANG.capture && (
+            {LANG.capture && !LANG.grid && (
               <div className="menu">
                 <button className={menu === 'improve' ? 'on' : ''} onClick={() => setMenu(menu === 'improve' ? null : 'improve')}>🔁 Improve ▾</button>
                 {menu === 'improve' && (
@@ -650,7 +651,25 @@ export default function App() {
           onClose={() => setSysFonts(false)}
         />
       )}
-      {capture && (
+      {capture && LANG.grid && (
+        <GridCapture
+          langId={LANG.id}
+          rtl={LANG.rtl}
+          slots={slots}
+          layers={LANG.layers}
+          store={store}
+          onClose={() => setCapture(false)}
+          onEdit={(key, d) => { markMine([key]); setStore((st) => ({ ...st, [key]: d })); setEditKey(key) }}
+          onApply={(glyphs) => {
+            markMine(glyphs.map((g) => g.key))
+            setStore((st) => ({ ...st, ...Object.fromEntries(glyphs.map((g) => [g.key, g.d])) }))
+            setAnchors((a) => { const n = { ...a }; for (const g of glyphs) delete n[g.key]; return n })
+            // a character that sat higher or lower on the pad keeps its own writing line
+            setBaselines((b) => { const n = { ...b }; for (const g of glyphs) { if (g.baseline) n[g.key] = g.baseline; else delete n[g.key] } return n })
+          }}
+        />
+      )}
+      {capture && !LANG.grid && (
         <Capture
           slots={slots}
           store={store}
