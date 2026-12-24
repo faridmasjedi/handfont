@@ -74,3 +74,18 @@ describe('symbols', () => {
     expect(fa.keyAt('(a)', 0)).toBe('x:28')
   })
 })
+
+describe('numbers', () => {
+  it.each(['fa', 'ar', 'en', 'ru'] as const)('%s shows each digit on one keyboard page only', (id) => {
+    const l = getLang(id)
+    const count = (code: number) => l.layers.filter((p) => p.rows.flat().includes(code)).length
+    for (const d of '0123456789') expect(count(d.codePointAt(0)!)).toBe(1)
+    expect(l.layers.some((p) => p.name === '123')).toBe(true)
+  })
+  it('Farsi and Arabic also have their own digits on that page', () => {
+    for (const [id, first] of [['fa', 0x06f1], ['ar', 0x0661]] as const) {
+      const l = getLang(id)
+      expect(l.layers.filter((p) => p.rows.flat().includes(first))).toHaveLength(1)
+    }
+  })
+})

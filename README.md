@@ -26,7 +26,7 @@ The same guide is inside the app, on the **📖 Guide** tab.
 - Give your font a name (top right) before you export.
 
 ### 2. The Letters tab
-- The keyboard is your to-do list. White key: nothing drawn. Yellow: some forms. Green: every form.
+- The keyboard is your to-do list, in pages: letters, a **123** page with every digit, then symbols and more symbols. White key: nothing drawn. Yellow: some forms. Green: every form.
 - Keys you have drawn show your own handwriting.
 - The **Live preview** writes a sample sentence in your font. After a change, **Changed letters** shows just those letters inside short words, with a normal-font copy beneath for reading.
 
@@ -35,14 +35,14 @@ Click a key; a window opens with the pad on the left and the controls on the rig
 
 | Tab | What it does |
 | --- | --- |
-| **✎ Draw** | Pen, Eraser, Shape (line, box, oval, smooth curve; Shift = straight/square/round; Filled), Fill bucket. |
+| **✎ Draw** | Brush, Eraser, Shape (line, box, oval, smooth curve; Shift = straight/square/round; Filled), Fill bucket. |
 | **⬚ Select** | Select parts with a box or a curve. **Beautify** (curves, same width, boldness) with an *Apply* button. |
 | **✥ Move** | Move the letter or one part, Centre, a **rotation dial** (Shift = 15° steps) and Flip. |
 | **▭ Parts** | **Border** (space left/right, stretch top/bottom), **Main part** (the part on the line that joins neighbours), **Other parts** (marks and dots, placed relative to the main part). |
 | **⇕ Size** | Size 50–180% and boldness of this one letter. |
 | **? Help** | Short reminders. |
 
-- **Brushes:** Pen, Pencil, Marker, Brush (speed), Calligraphy (angle), and artistic ones: **Watercolour**, **Spray**, **Charcoal**,
+- **Brushes** (your choice stays from letter to letter): Pen, Pencil, Marker, Ink brush (speed), Calligraphy (angle), and artistic ones: **Watercolour**, **Spray**, **Charcoal**,
   **Dry brush**, **Sketch**, **Dotted line**. Everything is solid black and white because the drawing becomes the font outline.
 - Undo/redo, **Clear** and **Photo** (use a picture as the base) are always at the top.
 - The red **writing line** and the green **Start** / red **End** dots tell the font where the letter sits and joins.

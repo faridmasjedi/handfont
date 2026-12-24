@@ -41,14 +41,16 @@ function joinKeyAt(pack: LangPack, extras: { code: number }[], alias: Record<num
 // Keyboard pages with every symbol, shared by the joined scripts (and used as the base of the others)
 const chars = (s: string) => [...s.replace(/ /g, '')].map((c) => c.codePointAt(0)!)
 const SYMBOL_PAGES: { name: string; rows: string[] }[] = [
-  { name: '! ? 123', rows: ['0123456789', '! " # $ % & \' ( )', '* + , - / : ; < = >', '? @ [ \\ ] ^ _ ` { |', '} ~ « » ‹ › “ ” ‘ ’'] },
+  { name: '! ? @', rows: ['! " # $ % & \' ( )', '* + , - / : ; < = >', '? @ [ \\ ] ^ _ ` { |', '} ~ « » ‹ › “ ” ‘ ’'] },
   { name: '© € ¶', rows: ['„ – — … • · † ‡ § ¶', '© ® ™ ° ± × ÷ € £ ¥', '¢ № ¿ ¡ ‰ ² ³ ½ ¼ ¾ µ', '؛ ٪ ٫ ٬'] },
 ]
+// Numbers live on one page of their own (not on the letters page and not among the symbols)
+const numbersLayer = (...rows: string[]): Layer => ({ name: '123', rows: rows.map(chars), ltr: true })
 const symbolLayers: Layer[] = SYMBOL_PAGES.map((p) => ({ name: p.name, rows: p.rows.map(chars), ltr: true }))
 
 const persian: Lang = {
   id: 'fa', name: 'فارسی (Farsi)', rtl: true, sample: fa.sample, joins: true, capture: true,
-  slots: slotsFor(fa), layers: [{ name: 'فارسی', rows: keyboardRows }, ...symbolLayers], keyAt: faKeyAt,
+  slots: slotsFor(fa), layers: [{ name: 'فارسی', rows: keyboardRows }, numbersLayer('۱۲۳۴۵۶۷۸۹۰', '1234567890'), ...symbolLayers], keyAt: faKeyAt,
 }
 
 const arPack: LangPack = {
@@ -77,7 +79,6 @@ const arPack: LangPack = {
   digits: [0x0660, 0x0669],
 }
 const arRows: KeyRows = [
-  [0x0661, 0x0662, 0x0663, 0x0664, 0x0665, 0x0666, 0x0667, 0x0668, 0x0669, 0x0660],
   [0x0636, 0x0635, 0x062b, 0x0642, 0x0641, 0x063a, 0x0639, 0x0647, 0x062e, 0x062d, 0x062c, 0x062f],
   [0x0634, 0x0633, 0x064a, 0x0628, 0x0644, 0x0627, 0x062a, 0x0646, 0x0645, 0x0643, 0x0637, 0x0630],
   [0x0626, 0x0621, 0x0624, 0x0631, 0x0649, 0x0629, 0x0648, 0x0632, 0x0638, 0x0623, 0x0625, 0x0622],
@@ -85,7 +86,7 @@ const arRows: KeyRows = [
 ]
 const arabic: Lang = {
   id: 'ar', name: arPack.name, rtl: true, sample: arPack.sample, joins: true, capture: false,
-  slots: slotsFor(arPack), layers: [{ name: 'العربية', rows: arRows }, ...symbolLayers], keyAt: joinKeyAt(arPack, arPack.extras!),
+  slots: slotsFor(arPack), layers: [{ name: 'العربية', rows: arRows }, numbersLayer('١٢٣٤٥٦٧٨٩٠', '1234567890'), ...symbolLayers], keyAt: joinKeyAt(arPack, arPack.extras!),
 }
 
 // ---------- one shape per character ----------
@@ -122,7 +123,8 @@ function simpleLang(id: string, name: string, rtl: boolean, sample: string, laye
 }
 
 const english = simpleLang('en', 'English', false, 'Hello world, this is my handwriting. 0123 Quick brown fox!', [
-  { name: 'abc', rows: ['1234567890', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'] },
+  { name: 'abc', rows: ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'] },
+  { name: '123', rows: ['1234567890'] },
   { name: 'ABC', rows: ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'] },
   { name: '. , ! ?', rows: ['. , ! ? \' " - : ;', '( ) [ ] { } / \\ |', '@ # & % $ * + = _ ~ < >', '^ ` « » ‹ › “ ” ‘ ’ „'] },
   { name: '© € ¶', rows: ['– — … • · † ‡ § ¶ °', '© ® ™ ± × ÷ € £ ¥ ¢', '¿ ¡ ‰ № ² ³ ½ ¼ ¾ µ'] },
@@ -130,7 +132,8 @@ const english = simpleLang('en', 'English', false, 'Hello world, this is my hand
   { name: 'É Ü Ñ', rows: ['À Á Â Ã Ä Å Æ Ç È É', 'Ê Ë Ì Í Î Ï Ñ Ò Ó Ô', 'Õ Ö Ø Œ Ù Ú Û Ü Ý Ÿ'] },
 ])
 const russian = simpleLang('ru', 'Русский (Russian)', false, 'Привет, мир! Это мой почерк. 0123', [
-  { name: 'абв', rows: ['1234567890', 'йцукенгшщзхъ', 'фывапролджэё', 'ячсмитьбю'] },
+  { name: 'абв', rows: ['йцукенгшщзхъ', 'фывапролджэё', 'ячсмитьбю'] },
+  { name: '123', rows: ['1234567890'] },
   { name: 'АБВ', rows: ['ЙЦУКЕНГШЩЗХЪ', 'ФЫВАПРОЛДЖЭЁ', 'ЯЧСМИТЬБЮ'] },
   { name: '. , ! ?', rows: ['. , ! ? \' " - : ;', '( ) [ ] { } / \\ |', '@ # & % $ * + = _ ~ < >', '^ ` « » „ “ ” ‘ ’ №'] },
   { name: '© € ¶', rows: ['– — … • · † ‡ § ¶ °', '© ® ™ ± × ÷ € £ ¥ ¢', '¿ ¡ ‰ ² ³ ½ ¼ ¾ µ'] },

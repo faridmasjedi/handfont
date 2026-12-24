@@ -19,6 +19,7 @@ export const GUIDE: Topic[] = [
     id: 'letters', icon: '🔠', title: 'The Letters tab',
     intro: 'The keyboard is your list of work. Click a key to draw that letter.',
     items: [
+      { h: 'Pages of the keyboard', t: 'Under the keys there are page tabs: the letters, a 123 page with all the digits, then symbols and more symbols (and accents for English). Digits are only on the 123 page, so each one appears in one place.' },
       { h: 'Key colours', t: 'White: nothing drawn. Yellow: some forms drawn. Green: every form drawn. The little dots under a key show each form.' },
       { h: 'Forms of a letter', t: 'Joining letters have Alone, Start, Middle and End. Click a key and choose a form. A letter that never joins has just one.' },
       { h: 'Your handwriting on the keys', t: 'Keys you have drawn show your own handwriting.' },
@@ -31,9 +32,9 @@ export const GUIDE: Topic[] = [
     intro: 'Click a key and a window opens: the drawing pad on the left, controls on the right in tabs.',
     items: [
       { h: 'Top row', t: 'Undo and redo (also Cmd/Ctrl+Z), Clear, and Photo (use a picture as the base of the letter). These work on every tab.' },
-      { h: 'Draw tab: Pen, Eraser, Shape, Fill', t: 'Pen draws, Eraser rubs out, Shape draws a line, box, oval or a smooth curve (hold Shift for straight, square or round; tick Filled for solid shapes), Fill fills a closed outline or empties a filled one.' },
-      { h: 'Brushes', t: 'Pen (round), Pencil, Marker, Brush (thin when you move fast), Calligraphy (flat nib with an angle). Artistic ones: Watercolour (dark rim, pale middle), Spray (soft mist), Charcoal (grainy, ragged), Dry brush (streaks), Sketch (loose pencil lines), Dotted line.' },
-      { h: 'Brush size', t: 'The slider next to the brush list sets the size, for the eraser too.' },
+      { h: 'Draw tab: Brush, Eraser, Shape, Fill', t: 'Brush draws with the brush type you choose below it, Eraser rubs out, Shape draws a line, box, oval or a smooth curve (hold Shift for straight, square or round; tick Filled for solid shapes), Fill fills a closed outline or empties a filled one.' },
+      { h: 'Brushes', t: 'Pen (round, even), Pencil, Marker, Ink brush (thin when you move fast), Calligraphy (flat nib with an angle). Artistic ones: Watercolour (dark rim, pale middle), Spray (soft mist), Charcoal (grainy, ragged), Dry brush (streaks), Sketch (loose pencil lines), Dotted line.' },
+      { h: 'Brush size', t: 'The slider next to the brush list sets the size, for the eraser too. Your choice of brush, size, nib angle and shape stays the same from letter to letter until you change it.' },
       { h: 'The writing line', t: 'The red dashed line is where the letter sits. Drag its ⇕ handle up or down to move the letter relative to the line. Write on the line so letters line up in words.' },
       { h: 'Start and End dots', t: 'Green Start (right) and red End (left) show where the letter joins its neighbours. Drag them to where the letter really begins and ends. They appear once the letter is saved.' },
       { h: 'Save, Save & next', t: 'Save keeps the letter. Save & next keeps it and opens the next letter, so you can draw the whole alphabet in order.' },
