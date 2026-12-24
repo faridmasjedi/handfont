@@ -5,40 +5,48 @@ template: |
 
   $CHANGES
 
-  **Full changelog:** https://github.com/$OWNER/$REPOSITORY/compare/$PREVIOUS_TAG...v$RESOLVED_VERSION
+  **Full changelog:** https://github.com/$OWNER/$REPOSITORY/compare/$PREVIOUS_TAG...$RESOLVED_TAG
 
   The app is online at https://$OWNER.github.io/$REPOSITORY/ once this release is published.
+change-template: '- $CHANGE_TITLE ($CHANGE_REFERENCE) $CHANGE_AUTHORS'
+change-title-escapes: '\<*_&'
 categories:
   - title: '✨ New features'
-    labels: [feature, enhancement]
+    semver-increment: minor
+    when:
+      labels: [feature, enhancement]
   - title: '🐛 Fixes'
-    labels: [fix, bug]
+    when:
+      labels: [fix, bug]
   - title: '🎨 Design'
-    labels: [design, ui]
+    when:
+      labels: [design, ui]
   - title: '📖 Guide and docs'
-    labels: [docs, documentation]
+    when:
+      labels: [docs, documentation]
   - title: '🧰 Maintenance'
-    labels: [chore, dependencies, ci]
-change-template: '- $TITLE (#$NUMBER) @$AUTHOR'
-change-title-escapes: '\<*_&'
-version-resolver:
-  major:
-    labels: [major, breaking]
-  minor:
-    labels: [feature, enhancement, minor]
-  patch:
-    labels: [fix, bug, docs, documentation, chore, dependencies, ci, design, ui, patch]
-  default: patch
+    when:
+      labels: [chore, dependencies, ci]
+  - type: 'version-resolver'
+    semver-increment: major
+    when:
+      labels: [major, breaking]
+  - type: 'version-resolver'
+    semver-increment: minor
+    when:
+      labels: [minor]
+  - type: 'version-resolver'
+    semver-increment: patch
 autolabeler:
-  - label: feature
-    branch: ['/^feat(ure)?[/-].+/']
+  - labels: [feature]
+    branch: ['/^feat(ure)?[\/-].+/']
     title: ['/^feat/i']
-  - label: fix
-    branch: ['/^fix[/-].+/']
+  - labels: [fix]
+    branch: ['/^fix[\/-].+/']
     title: ['/^fix/i']
-  - label: docs
-    files: ['*.md', 'README.md', 'apps/web/src/Guide.tsx']
-  - label: ci
+  - labels: [docs]
+    files: ['*.md', 'apps/web/src/Guide.tsx']
+  - labels: [ci]
     files: ['.github/**']
-  - label: dependencies
-    branch: ['/^dependabot[/-].+/']
+  - labels: [dependencies]
+    branch: ['/^dependabot[\/-].+/']
