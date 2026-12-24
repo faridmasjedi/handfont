@@ -81,6 +81,34 @@ describe('buildFont', () => {
     expect(b.x2 - b.x1).toBeCloseTo(40, 0)
   })
 
+  it('applies a letter\'s own size, writing line, space and boldness in exact mode too', () => {
+    const one = { '627:isol': bar(100, 100, 120, 400) }
+    const box = (extra: Partial<BuildOptions>) => {
+      const f = opentype.parse(buildFont('Exact', fa.slots, one, { ...base, mode: 'exact', ...extra }).data)
+      const g = f.charToGlyph('\u0627')
+      return { b: g.getBoundingBox(), adv: g.advanceWidth ?? 0 }
+    }
+    const plain = box({})
+    const big = box({ sizes: { '627:isol': 200 } })
+    expect(big.b.y2 - big.b.y1).toBeCloseTo((plain.b.y2 - plain.b.y1) * 2, 0)
+    expect(big.adv).toBeGreaterThan(plain.adv * 1.9)
+    const small = box({ sizes: { '627:isol': 10 } })
+    expect(small.b.y2 - small.b.y1).toBeCloseTo((plain.b.y2 - plain.b.y1) * 0.1, 0)
+    expect(box({ baselines: { '627:isol': 380 } }).b.y2).toBeLessThan(plain.b.y2) // the writing line moved up towards the ink, so the letter sits lower
+    expect(box({ pads: { '627:isol': [20, 20] } }).adv).toBeGreaterThan(plain.adv + 70)
+    expect(box({ bolds: { '627:isol': 8 } }).b.x2 - box({ bolds: { '627:isol': 8 } }).b.x1).toBeGreaterThan(plain.b.x2 - plain.b.x1)
+  })
+
+  it('applies a letter\'s own size in uniform mode too', () => {
+    const h = (pct: number) => {
+      const f = opentype.parse(buildFont('U', fa.slots, { '627:isol': bar(190, 150, 214, 400) }, { ...base, mode: 'uniform', weight: 20, sizes: { '627:isol': pct } }).data)
+      const b = f.charToGlyph('\u0627').getBoundingBox()
+      return b.y2 - b.y1
+    }
+    expect(h(200)).toBeGreaterThan(h(100) * 1.6)
+    expect(h(10)).toBeLessThan(h(100) * 0.5)
+  })
+
   it('adds versions of a letter as extra glyphs', () => {
     const r = buildFont('Test Hand', [...fa.slots, ...fa.slots.filter((s) => s.key === '628:medi').map((s) => ({ ...s, key: '628:medi~1', variantOf: '628:medi', variant: 1 }))], { ...store, '628:medi~1': bar(0, 370, 400, 410) }, base)
     expect(r.failed).toEqual([])
