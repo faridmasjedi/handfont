@@ -15,7 +15,7 @@ export interface LangPack {
   rtl: boolean
   letters: LetterDef[]
   sample: string
-  extras?: { code: number; label: string }[] // single-shape glyphs (digits, punctuation ...)
+  extras?: { code: number; label: string; onLine?: boolean }[] // single-shape glyphs (digits, punctuation ...)
   tall?: Set<number>
   hanging?: Set<number>
   rightOnly?: Set<number> // letters that never join the next letter
@@ -69,13 +69,22 @@ export const fa: LangPack = {
 }
 
 // Standalone glyphs with a single shape (digits, punctuation, lam-alef ligature).
-export const faExtras: { code: number; label: string }[] = [
+// Every punctuation mark and symbol people type. They keep the place where they were drawn against the writing line (onLine),
+// so quotes float high, commas hang low and so on.
+const ASCII_SYMBOLS = '!"#$%&\'()*+,-/:;<=>?@[\\]^_`{|}~'
+const TYPOGRAPHIC = '«»‹›“”‘’„–—…•·†‡§¶©®™°±×÷€£¥¢№¿¡‰²³½¼¾µ'
+const RTL_MARKS = '؛٪٫٬'
+export const symbolExtras: { code: number; label: string; onLine: boolean }[] = [...ASCII_SYMBOLS, ...TYPOGRAPHIC, ...RTL_MARKS].map((c) => ({ code: c.codePointAt(0)!, label: c, onLine: true }))
+const latinDigits = Array.from({ length: 10 }, (_, i) => ({ code: 0x30 + i, label: String(i), onLine: false }))
+export const faExtras: { code: number; label: string; onLine?: boolean }[] = [
   ...Array.from({ length: 10 }, (_, i) => ({ code: 0x06f0 + i, label: String(i) })),
   { code: 0x060c, label: '،' },
   { code: 0x061f, label: '؟' },
   { code: 0x002e, label: '.' },
   { code: 0xfefb, label: 'لا (isolated)' },
   { code: 0xfefc, label: 'لا (final)' },
+  ...latinDigits,
+  ...symbolExtras,
 ]
 
 export const formNames: FormName[] = ['isol', 'fina', 'init', 'medi']
@@ -140,7 +149,8 @@ export function slotsFor(pack: LangPack): GlyphSlot[] {
       joinsRight: e.code === 0xfefc,
       joinsLeft: false,
       anchor: H.has(e.code) ? 'top' : 'bottom',
-      cls: e.code >= d0 && e.code <= d1 ? 'digit' : 'normal',
+      cls: (e.code >= d0 && e.code <= d1) || (e.code >= 0x30 && e.code <= 0x39) ? 'digit' : 'normal',
+      ...(e.onLine ? { onLine: true } : {}),
     })
   }
   return slots

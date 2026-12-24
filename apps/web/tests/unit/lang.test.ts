@@ -47,3 +47,30 @@ describe('outline helpers', () => {
     expect(out.length).toBeGreaterThan(sq.length) // corners near the joins were rounded into more points
   })
 })
+
+describe('symbols', () => {
+  const ascii = [...'!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~0123456789']
+  const marks = [...'«»“”‘’–—…•©®™°±×÷€£¥§¶']
+  it.each(['fa', 'ar', 'en', 'ru'] as const)('%s has every ASCII punctuation mark and digit, and the common typographic ones', (id) => {
+    const codes = new Set(getLang(id).slots.map((s) => s.code))
+    const missing = [...ascii, ...marks].filter((c) => !codes.has(c.codePointAt(0)!))
+    expect(missing).toEqual([])
+  })
+  it('every symbol is reachable on a keyboard page', () => {
+    for (const id of ['fa', 'ar', 'en', 'ru'] as const) {
+      const l = getLang(id)
+      const onKeys = new Set(l.layers.flatMap((p) => p.rows.flat()).filter((c) => typeof c === 'number'))
+      const slotCodes = l.slots.filter((s) => s.form === 'single').map((s) => s.code).filter((c) => c !== 0xfefb && c !== 0xfefc)
+      expect(slotCodes.filter((c) => !onKeys.has(c))).toEqual([])
+    }
+  })
+  it('English has the accented letters of the main European languages', () => {
+    const codes = new Set(getLang('en').slots.map((s) => s.code))
+    for (const c of 'éèêëáàâäãåçñóòôöõøúùûüíìîïýÿßæœÉÀÇÑÖÜ') expect(codes.has(c.codePointAt(0)!)).toBe(true)
+  })
+  it('a symbol typed in a joined script is found in the keyboard', () => {
+    const fa = getLang('fa')
+    expect(fa.keyAt('سلام!', 4)).toBe('x:21')
+    expect(fa.keyAt('(a)', 0)).toBe('x:28')
+  })
+})

@@ -94,6 +94,29 @@ export const GUIDE: Topic[] = [
     ],
   },
   {
+    id: 'languages', icon: '🌍', title: 'Other languages and your own alphabet',
+    intro: 'HandFont is not only for Farsi. Pick the way that fits your language.',
+    items: [
+      { h: 'A. Your language is in the list', t: 'Open the language list at the top of the side menu and choose Farsi, Arabic, English (with accents for French, Spanish, German and more) or Russian. The page reloads with that keyboard. Each language keeps its own letters and its own saved work, so you can switch back and forth.' },
+      { h: 'B. Start from a font you already have (any language)', t: '1) Choose the closest language, or My own keyboard (see C). 2) Create ▾ → From a font. 3) Pick a font installed on your computer, or press “Choose a font file…” and select a .ttf, .otf or .woff file. 4) Press “Fill the whole keyboard”. Every key now holds that font’s letter as a drawing. 5) Click any key and change it with the drawing tools, or replace it with your own handwriting. A font only fills the characters it contains; the rest are borrowed from other fonts or stay empty. Chrome and Edge can list your installed fonts; in other browsers choose the font file.' },
+      { h: 'C. Your language is not in the list: My own keyboard', t: '1) Choose “⌨ My own keyboard” in the language list. 2) Create ▾ → Set up keys. 3) Give the language a name and tick “Writes right to left” if it does. 4) The window shows a keyboard with two boxes on every key: the normal character and the Shift character. Type a character into a box, or pick it from the character grid of a font (Show fonts on this computer, or Choose a font file). 5) Quicker: paste your whole alphabet into the long box and press “Fill keys in order”. 6) Press “Save keyboard”. 7) Your keys now appear on the Letters tab. Draw each one (Draw every letter by hand), or fill them with From a font, then adjust.' },
+      { h: 'What a custom keyboard does and does not do', t: 'Every character gets one shape, placed exactly where you draw it against the writing line, so tall letters, capitals and tails stay where you put them. Letters that change shape and join (like Persian) are only built in for Farsi and Arabic.' },
+      { h: 'Change the keys later', t: 'Open Create ▾ → Set up keys again. Characters you already drew stay; new keys are added.' },
+      { h: 'Photos of your writing', t: 'The “Write a page” photo reader works for Farsi today. For other languages draw by hand or start from a font.' },
+    ],
+  },
+  {
+    id: 'symbols', icon: '❗', title: 'Symbols and punctuation',
+    intro: 'Every language has pages of symbols next to its letters, so nothing is missing.',
+    items: [
+      { h: 'Where they are', t: 'On the Letters tab, under the keyboard, use the page tabs (for example “! ? 123”, “© € ¶”). Farsi and Arabic have them too.' },
+      { h: 'What is included', t: 'All keyboard symbols: ! " # $ % & \' ( ) * + , - . / : ; < = > ? @ [ \\ ] ^ _ ` { | } ~ and the digits 0–9. Typographic marks: « » ‹ › “ ” ‘ ’ „ – — … • · † ‡ § ¶ © ® ™ ° ± × ÷ € £ ¥ ¢ № ¿ ¡ ‰ and fractions and superscripts (² ³ ½ ¼ ¾ µ). Farsi and Arabic: ، ؛ ؟ ٪ ٫ ٬, Persian digits ۰–۹ and Arabic-Indic digits ٠–٩.' },
+      { h: 'Accents', t: 'English also has the accented letters of the main European languages: à á â ã ä å æ ç è é ê ë ì í î ï ñ ò ó ô õ ö ø œ ù ú û ü ý ÿ ß and the capitals, on the “é ü ñ” and “É Ü Ñ” pages.' },
+      { h: 'Where a symbol sits', t: 'Symbols stay where you draw them against the writing line: draw a quote mark high, a comma below the line. The pad shows guide lines for the height of small letters, capitals and tails.' },
+      { h: 'Not included yet', t: 'Marks that sit on top of another letter (Arabic vowel marks such as fatha and kasra) and the stretching line (tatweel).' },
+    ],
+  },
+  {
     id: 'create', icon: '✨', title: 'Create menu',
     intro: 'Four ways to fill the keyboard.',
     items: [

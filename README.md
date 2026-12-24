@@ -76,6 +76,19 @@ Type any text; select words for Italic/Underline. Click a letter in the handwrit
 - **Mac:** double-click the font, then *Install* in Font Book. **Windows:** right-click the font, then *Install*.
 - Word, Pages, browsers, Illustrator and InDesign join Persian/Arabic letters correctly; a very simple app without Arabic support shows separate letters.
 
+### 9. Other languages and your own alphabet
+- **Your language is in the list:** choose Farsi, Arabic, English (with accents) or Russian in the language list at the top of the side menu.
+- **Start from any font, for any language:** *Create ▾ → From a font*, pick an installed font or choose a font file (`.ttf`, `.otf`, `.woff`), press
+  *Fill the whole keyboard*, then change any letter or replace it with your own writing.
+- **Your language is not in the list:** choose **⌨ My own keyboard**, then *Create ▾ → Set up keys*. Name the language, tick *Writes right to left* if needed,
+  type each key's normal and Shift character (or pick them from a font, or paste your alphabet and press *Fill keys in order*), then *Save keyboard*.
+  Draw each key by hand, or fill them from a font and adjust.
+
+### 10. Symbols and punctuation
+Every language has symbol pages next to its letters: all keyboard symbols `! " # $ % & ' ( ) * + , - . / : ; < = > ? @ [ \ ] ^ _ \` { | } ~`,
+digits, typographic marks (`« » “ ” ‘ ’ – — … • § ¶ © ® ™ ° ± × ÷ € £ ¥ № ¿ ¡`), Farsi/Arabic marks and digits, and accented letters for English.
+Symbols stay where you draw them against the writing line.
+
 ---
 
 ## Questions, ideas, problems

@@ -1,9 +1,9 @@
 // Languages: each one is data (its letters, forms, keyboard, sample). Joined scripts (Persian, Arabic) have
 // letter forms; the others (English, Russian, your own keyboard) have one shape per character.
-import { fa, faExtras, keyboardRows, slotsFor, slotKeyAt as faKeyAt, formNames, type GlyphSlot, type LangPack, type LetterDef } from './fa'
+import { fa, faExtras, symbolExtras, keyboardRows, slotsFor, slotKeyAt as faKeyAt, formNames, type GlyphSlot, type LangPack, type LetterDef } from './fa'
 
 export type KeyRows = (number | 'lam-alef')[][]
-export interface Layer { name: string; rows: KeyRows }
+export interface Layer { name: string; rows: KeyRows; ltr?: boolean } // ltr: symbols pages read left to right even in a right-to-left language
 export interface Lang {
   id: string
   name: string
@@ -38,9 +38,17 @@ function joinKeyAt(pack: LangPack, extras: { code: number }[], alias: Record<num
   }
 }
 
+// Keyboard pages with every symbol, shared by the joined scripts (and used as the base of the others)
+const chars = (s: string) => [...s.replace(/ /g, '')].map((c) => c.codePointAt(0)!)
+const SYMBOL_PAGES: { name: string; rows: string[] }[] = [
+  { name: '! ? 123', rows: ['0123456789', '! " # $ % & \' ( )', '* + , - / : ; < = >', '? @ [ \\ ] ^ _ ` { |', '} ~ « » ‹ › “ ” ‘ ’'] },
+  { name: '© € ¶', rows: ['„ – — … • · † ‡ § ¶', '© ® ™ ° ± × ÷ € £ ¥', '¢ № ¿ ¡ ‰ ² ³ ½ ¼ ¾ µ', '؛ ٪ ٫ ٬'] },
+]
+const symbolLayers: Layer[] = SYMBOL_PAGES.map((p) => ({ name: p.name, rows: p.rows.map(chars), ltr: true }))
+
 const persian: Lang = {
   id: 'fa', name: 'فارسی (Farsi)', rtl: true, sample: fa.sample, joins: true, capture: true,
-  slots: slotsFor(fa), layers: [{ name: 'فارسی', rows: keyboardRows }], keyAt: faKeyAt,
+  slots: slotsFor(fa), layers: [{ name: 'فارسی', rows: keyboardRows }, ...symbolLayers], keyAt: faKeyAt,
 }
 
 const arPack: LangPack = {
@@ -61,6 +69,8 @@ const arPack: LangPack = {
     ...Array.from({ length: 10 }, (_, i) => ({ code: 0x0660 + i, label: String(i) })),
     { code: 0x060c, label: '،' }, { code: 0x061f, label: '؟' }, { code: 0x002e, label: '.' },
     { code: 0xfefb, label: 'لا (isolated)' }, { code: 0xfefc, label: 'لا (final)' },
+    ...Array.from({ length: 10 }, (_, i) => ({ code: 0x30 + i, label: String(i) })),
+    ...symbolExtras,
   ],
   tall: new Set([0x0627, 0x0622, 0x0623, 0x0625, 0x0644, 0x0643, 0x0637, 0x0638]),
   hanging: new Set([0x062c, 0x062d, 0x062e, 0x0639, 0x063a, 0x0631, 0x0632, 0x0648, 0x0624, 0x0642, 0x0646, 0x064a, 0x0649, 0x0633, 0x0634, 0x0635, 0x0636, 0x0645, 0x0641, 0x060c]),
@@ -75,7 +85,7 @@ const arRows: KeyRows = [
 ]
 const arabic: Lang = {
   id: 'ar', name: arPack.name, rtl: true, sample: arPack.sample, joins: true, capture: false,
-  slots: slotsFor(arPack), layers: [{ name: 'العربية', rows: arRows }], keyAt: joinKeyAt(arPack, arPack.extras!),
+  slots: slotsFor(arPack), layers: [{ name: 'العربية', rows: arRows }, ...symbolLayers], keyAt: joinKeyAt(arPack, arPack.extras!),
 }
 
 // ---------- one shape per character ----------
@@ -114,12 +124,16 @@ function simpleLang(id: string, name: string, rtl: boolean, sample: string, laye
 const english = simpleLang('en', 'English', false, 'Hello world, this is my handwriting. 0123 Quick brown fox!', [
   { name: 'abc', rows: ['1234567890', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'] },
   { name: 'ABC', rows: ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'] },
-  { name: '. , ! ?', rows: ['. , ! ? \' " - : ;', '( ) [ ] { } / \\ |', '@ # & % $ * + = _ ~ < >'] },
+  { name: '. , ! ?', rows: ['. , ! ? \' " - : ;', '( ) [ ] { } / \\ |', '@ # & % $ * + = _ ~ < >', '^ ` « » ‹ › “ ” ‘ ’ „'] },
+  { name: '© € ¶', rows: ['– — … • · † ‡ § ¶ °', '© ® ™ ± × ÷ € £ ¥ ¢', '¿ ¡ ‰ № ² ³ ½ ¼ ¾ µ'] },
+  { name: 'é ü ñ', rows: ['à á â ã ä å æ ç è é', 'ê ë ì í î ï ñ ò ó ô', 'õ ö ø œ ù ú û ü ý ÿ ß'] },
+  { name: 'É Ü Ñ', rows: ['À Á Â Ã Ä Å Æ Ç È É', 'Ê Ë Ì Í Î Ï Ñ Ò Ó Ô', 'Õ Ö Ø Œ Ù Ú Û Ü Ý Ÿ'] },
 ])
 const russian = simpleLang('ru', 'Русский (Russian)', false, 'Привет, мир! Это мой почерк. 0123', [
   { name: 'абв', rows: ['1234567890', 'йцукенгшщзхъ', 'фывапролджэё', 'ячсмитьбю'] },
   { name: 'АБВ', rows: ['ЙЦУКЕНГШЩЗХЪ', 'ФЫВАПРОЛДЖЭЁ', 'ЯЧСМИТЬБЮ'] },
-  { name: '. , ! ?', rows: ['. , ! ? \' " - : ;', '( ) / @ # & % $ * + ='] },
+  { name: '. , ! ?', rows: ['. , ! ? \' " - : ;', '( ) [ ] { } / \\ |', '@ # & % $ * + = _ ~ < >', '^ ` « » „ “ ” ‘ ’ №'] },
+  { name: '© € ¶', rows: ['– — … • · † ‡ § ¶ °', '© ® ™ ± × ÷ € £ ¥ ¢', '¿ ¡ ‰ ² ³ ½ ¼ ¾ µ'] },
 ])
 
 // ---------- your own keyboard ----------
