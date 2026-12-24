@@ -108,7 +108,7 @@ export class WordReader {
   }
 
   /** Draw a text at `px`; returns its ink as a 0/1 picture with its box, or null when nothing was drawn. */
-  private draw(text: string, px: number): { ink: Uint8Array; w: number; h: number; box: { x1: number; y1: number; x2: number; y2: number } } | null {
+  draw(text: string, px: number): { ink: Uint8Array; w: number; h: number; box: { x1: number; y1: number; x2: number; y2: number } } | null {
     const c = this.ctx
     c.font = `${px}px "${this.family}"`
     c.direction = 'rtl'

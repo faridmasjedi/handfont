@@ -95,3 +95,58 @@ export function segmentLines(ink: Uint8Array, w: number, h: number, rtl: boolean
 }
 
 export const unionOf = (ps: WordCut[]): WordCut => ps.reduce((a, x) => ({ x1: Math.min(a.x1, x.x1), y1: Math.min(a.y1, x.y1), x2: Math.max(a.x2, x.x2), y2: Math.max(a.y2, x.y2), idx: [] }), { x1: 1e9, y1: 1e9, x2: -1, y2: -1, idx: [] })
+
+/**
+ * Words and lines of loosely written text (handwriting on a page): ink pieces that are close to each other are one word, words
+ * whose middles are at about the same height are one line. Large dark areas (a shadow at the edge of the photo) are ignored.
+ */
+export function segmentWords(ink: Uint8Array, w: number, h: number, rtl: boolean): { lines: WordCut[][]; unit: number } {
+  const all = components(ink, w, h).filter((c) => c.n >= 8)
+  const comps = all.filter((c) => !((c.x2 - c.x1 > w * 0.35 || c.y2 - c.y1 > h * 0.35) || (c.n > w * h * 0.01 && (c.x1 <= 2 || c.x2 >= w - 3 || c.y1 <= 2 || c.y2 >= h - 3))))
+  if (!comps.length) return { lines: [], unit: 0 }
+  const sizes = comps.filter((c) => c.n >= median(comps.map((x) => x.n)) * 0.5).map((c) => Math.max(c.y2 - c.y1 + 1, (c.x2 - c.x1 + 1) / 3))
+  const unit = median(sizes) || 20
+  // link pieces that are near each other
+  const parent = comps.map((_, i) => i)
+  const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])))
+  const gapX = unit * 0.9, gapY = unit * 1.0
+  for (let i = 0; i < comps.length; i++) {
+    for (let j = i + 1; j < comps.length; j++) {
+      const a = comps[i], b = comps[j]
+      const dx = Math.max(0, Math.max(a.x1, b.x1) - Math.min(a.x2, b.x2))
+      const dy = Math.max(0, Math.max(a.y1, b.y1) - Math.min(a.y2, b.y2))
+      if (dx <= gapX && dy <= gapY * 0.55 + (dx === 0 ? gapY * 0.45 : 0)) parent[find(i)] = find(j)
+    }
+  }
+  const groups = new Map<number, WordCut>()
+  comps.forEach((c, i) => {
+    const r = find(i)
+    const g = groups.get(r)
+    if (!g) groups.set(r, { x1: c.x1, y1: c.y1, x2: c.x2, y2: c.y2, idx: [] })
+    else { g.x1 = Math.min(g.x1, c.x1); g.y1 = Math.min(g.y1, c.y1); g.x2 = Math.max(g.x2, c.x2); g.y2 = Math.max(g.y2, c.y2) }
+  })
+  // tiny groups (a stray dot) are not words
+  const words = [...groups.values()].filter((g) => (g.x2 - g.x1 + 1) * (g.y2 - g.y1 + 1) > unit * unit * 0.12)
+  // lines: first find how much the page is tilted (the tilt that makes the words fall into the fewest, fullest rows)
+  const cx = (g: WordCut) => (g.x1 + g.x2) / 2, cy = (g: WordCut) => (g.y1 + g.y2) / 2
+  let tilt = 0, bestScore = -1
+  for (let deg = -12; deg <= 12; deg += 0.5) {
+    const t = (deg * Math.PI) / 180
+    const bins = new Map<number, number>()
+    for (const g of words) { const k = Math.round((cy(g) * Math.cos(t) - cx(g) * Math.sin(t)) / (unit * 0.6)); bins.set(k, (bins.get(k) ?? 0) + 1) }
+    let sc = 0
+    for (const v of bins.values()) sc += v * v
+    if (sc > bestScore) { bestScore = sc; tilt = t }
+  }
+  const mid = (g: WordCut) => cy(g) * Math.cos(tilt) - cx(g) * Math.sin(tilt)
+  words.sort((a, b) => mid(a) - mid(b))
+  const lines: WordCut[][] = []
+  let last = -Infinity
+  for (const g of words) {
+    if (!lines.length || mid(g) - last > unit * 1.0) lines.push([])
+    lines[lines.length - 1].push(g)
+    last = mid(g)
+  }
+  for (const ln of lines) ln.sort((a, b) => (rtl ? b.x2 - a.x2 : a.x1 - b.x1))
+  return { lines, unit }
+}
