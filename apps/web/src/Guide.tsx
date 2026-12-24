@@ -119,6 +119,21 @@ export const GUIDE: Topic[] = [
     ],
   },
   {
+    id: 'read', icon: '📷', title: 'Read: from a picture back to text',
+    intro: 'The opposite of making a font: give it a picture of text set in your font, and get ordinary text back.',
+    items: [
+      { h: 'What it is for', t: 'You wrote or typed something in your font (a screenshot, or a photo of a printout). Open the Read tab, choose the picture, and the app writes the words down again with a normal font that you choose. You can copy the text or download it.' },
+      { h: 'It reads with your own font', t: 'The app writes candidate words with your font and sees which one looks exactly like the picture. So it works best on text set in your finished font, in a clean picture. Draw your letters first (or fill the keyboard from a font): letters you have not drawn cannot be compared.' },
+      { h: 'Green, yellow and red', t: 'Green words are sure. Yellow words are close to another word, so check them. Red words did not match anything, for example a name that is not in the word list. Click any word: you see your picture of it next to the best guesses; pick one or type the right word.' },
+      { h: 'It learns from your corrections', t: 'It does not aim to be perfect. When you pick a better word or type the right one, the app remembers that word (in this browser only) and offers it in every later reading. It also fixes every other word in the same picture that looks exactly the same. “Forget them” under the text clears what it learned. The more you correct, the fewer yellow and red words you get.' },
+      { h: 'The picture stays', t: 'The picture and your corrections stay while the page is open (also when you move between tabs). They are not saved: if you reload the page, they are gone. Nothing is uploaded; everything is read on your computer.' },
+      { h: 'The first time takes a few seconds', t: 'The app first writes about 50,000 candidate words with your font. It does this once for each version of your font, with a progress counter. After you change a letter, press Read again.' },
+      { h: 'Choosing the font to write with', t: 'The box “Write it with” takes any font name; “My fonts…” lists the fonts on your computer (Chrome and Edge ask permission). The default for Farsi is Geeza Pro, then Tahoma.' },
+      { h: 'Languages', t: 'Farsi first (it has a word list of 30,000 common words). English comes next.' },
+      { h: 'Tips', t: 'Use a sharp picture where the text is dark on a light background and the lines are about straight. A big, clear screenshot works best. Words stuck together or very faint will be red or yellow.' },
+    ],
+  },
+  {
     id: 'create', icon: '✨', title: 'Create menu',
     intro: 'Four ways to fill the keyboard.',
     items: [

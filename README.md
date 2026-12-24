@@ -71,12 +71,18 @@ Type any text; select words for Italic/Underline. Click a letter in the handwrit
   then accept suggestions for **size**, **writing line**, **space around letters**, and **a second way you write a letter**.
 - Photos stay in the browser and travel inside saved projects and exported fonts.
 
-### 8. Project menu and installing
+### 8. Read (picture back to text)
+The **📷 Read** tab does the opposite of making a font. Give it a picture of text set in your font (a screenshot or a photo of a printout) and it writes the text
+down again with an ordinary font you choose. It writes candidate words with *your* font and picks the one that looks exactly like the picture, so it needs your letters
+drawn first. Green words are sure, **yellow** ones are close to another word, **red** ones could not be read: click a word to see your picture of it, pick a guess or type the
+right word, then copy the text or download it. It is not meant to be perfect: every correction teaches it (the word is remembered in your browser and the same word is fixed everywhere in the picture). The picture stays while the page is open (it is never uploaded or saved). Farsi first; English next.
+
+### 9. Project menu and installing
 - **Save project / Open project**, **Export font** (`.otf`), **Export italic** (side menu), **Reset**.
 - **Mac:** double-click the font, then *Install* in Font Book. **Windows:** right-click the font, then *Install*.
 - Word, Pages, browsers, Illustrator and InDesign join Persian/Arabic letters correctly; a very simple app without Arabic support shows separate letters.
 
-### 9. Other languages and your own alphabet
+### 10. Other languages and your own alphabet
 - **Your language is in the list:** choose Farsi, Arabic, English (with accents) or Russian in the language list at the top of the side menu.
 - **Start from any font, for any language:** *Create ▾ → From a font*, pick an installed font or choose a font file (`.ttf`, `.otf`, `.woff`), press
   *Fill the whole keyboard*, then change any letter or replace it with your own writing.
@@ -85,7 +91,7 @@ Type any text; select words for Italic/Underline. Click a letter in the handwrit
   type each key's normal and Shift character (or pick them from a font, or paste your alphabet and press *Fill keys in order*), then *Save keyboard*.
   Draw each key by hand, or fill them from a font and adjust.
 
-### 10. Symbols and punctuation
+### 11. Symbols and punctuation
 Every language has symbol pages next to its letters: all keyboard symbols `! " # $ % & ' ( ) * + , - . / : ; < = > ? @ [ \ ] ^ _ \` { | } ~`,
 digits, typographic marks (`« » “ ” ‘ ’ – — … • § ¶ © ® ™ ° ± × ÷ € £ ¥ № ¿ ¡`), Farsi/Arabic marks and digits, and accented letters for English.
 Symbols stay where you draw them against the writing line. Farsi and Arabic also have a **Marks** page with every vowel sign (fatha, kasra, damma, tanwin, shadda, sukun and more): draw each once, or bring them in with *From a font*, and the font places them on any letter, even stacked on a shadda.

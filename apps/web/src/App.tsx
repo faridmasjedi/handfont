@@ -8,6 +8,7 @@ import { listPhotos, packPhotos, savePhoto, unpackPhotos, type PackedPhoto, type
 import { AddPhoto } from './AddPhoto'
 import { Compare } from './Compare'
 import { Guide } from './Guide'
+import { Read } from './Read'
 import type { GlyphSlot } from './langs/fa'
 import { LANGS, currentLangId, getLang, langNames } from './langs'
 import { CustomSetup } from './CustomSetup'
@@ -31,12 +32,13 @@ const RANGE: Record<Mode, { min: number; max: number; def: number; label: string
   exact: { min: 0, max: 0, def: 0, label: '' },
 }
 
-type Tab = 'letters' | 'style' | 'preview' | 'guide'
-const TABS: [Tab, string, string][] = [['letters', '🔠', 'Letters'], ['style', '🎛️', 'Style'], ['preview', '👁', 'Preview'], ['guide', '📖', 'Guide']]
+type Tab = 'letters' | 'style' | 'preview' | 'read' | 'guide'
+const TABS: [Tab, string, string][] = [['letters', '🔠', 'Letters'], ['style', '🎛️', 'Style'], ['preview', '👁', 'Preview'], ['read', '📷', 'Read'], ['guide', '📖', 'Guide']]
 const TAB_SUB: Record<Tab, string> = {
   letters: 'Pick a key and draw it. Green keys are done.',
   style: 'How your drawings become a font.',
   preview: 'Type something and see it in your handwriting.',
+  read: 'Turn a picture of text in your font back into text.',
   guide: 'Everything the app can do, step by step.',
 }
 const FORM_ORDER = ['isol', 'init', 'medi', 'fina', 'single']
@@ -82,7 +84,7 @@ export default function App() {
   useEffect(() => { if (LANG.capture) listPhotos(LANG.id).then((l) => setPhotoCount(l.length)) }, [capture, addPhoto])
   const matchRef = useRef<{ orig: Record<string, string>; origAnch: Record<string, { L?: [number, number]; R?: [number, number] }>; mine: Record<string, string> } | null>(null)
   const [sysFonts, setSysFonts] = useState(false)
-  const [tab, setTab] = useState<Tab>(() => { const t = localStorage.getItem('handfont:tab'); return t === 'style' || t === 'preview' || t === 'guide' ? t : 'letters' })
+  const [tab, setTab] = useState<Tab>(() => { const t = localStorage.getItem('handfont:tab'); return t === 'style' || t === 'preview' || t === 'read' || t === 'guide' ? t : 'letters' })
   useEffect(() => localStorage.setItem('handfont:tab', tab), [tab])
   const [fontUrl, setFontUrl] = useState<string>()
   const [err, setErr] = useState('')
@@ -543,6 +545,10 @@ export default function App() {
             <div dir={LANG.rtl ? 'rtl' : 'ltr'} className="preview mini" style={{ fontFamily: fontUrl ? 'HandPreview, sans-serif' : 'inherit' }} onClick={clickPreview} dangerouslySetInnerHTML={{ __html: html }} />
             {changedBox}
           </div>
+        </section>
+
+        <section className="panel" hidden={tab !== 'read'}>
+          <Read langId={LANG.id} rtl={LANG.rtl} fontKey={fontUrl} family="HandPreview" drawn={done} />
         </section>
 
         <section className="panel" hidden={tab !== 'guide'}>

@@ -182,3 +182,16 @@ test('From a font on an empty custom keyboard explains what to do', async ({ pag
   await page.getByRole('button', { name: /Set up the keys/ }).click()
   await expect(page.locator('.modal')).toContainText('Your own keyboard')
 })
+
+test('the Read tab explains what it needs, and the guide describes it', async ({ page }) => {
+  await page.locator('.navbtn', { hasText: 'Read' }).click()
+  await expect(page.locator('.readtab')).toContainText('A picture of text in your font')
+  await expect(page.locator('.readtab')).toContainText('You have not drawn any letters yet')
+  // a picture without any letters drawn: asked to draw first
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')
+  await page.locator('.readbar input[type=file]').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: png })
+  await expect(page.locator('.readtab .err')).toContainText('Draw some letters first')
+  await page.locator('.navbtn', { hasText: 'Guide' }).click()
+  await page.locator('.guide-toc button', { hasText: 'Read: from a picture' }).click()
+  await expect(page.locator('.guide-body')).toContainText('Green, yellow and red')
+})
