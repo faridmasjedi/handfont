@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import opentype from 'opentype.js'
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
@@ -162,4 +163,22 @@ test('English has a sheet-style "Write a page" and no word-photo menu', async ({
   await expect(page.locator('.paper .gridrow').first()).toContainText('x o a') // the reference row comes first
   expect(await page.locator('.paper .gridrow').count()).toBeGreaterThan(5)
   await expect(page.locator('.modal .chips label', { hasText: 'abc' }).first()).toBeVisible()
+})
+
+test('From a font on an empty custom keyboard explains what to do', async ({ page }) => {
+  // a tiny font made on the spot, so the test does not depend on fonts installed on the machine
+  const path = (await import('node:path')).join((await import('node:os')).tmpdir(), 'tiny-test-font.otf')
+  const p = new opentype.Path()
+  p.moveTo(0, 0); p.lineTo(500, 0); p.lineTo(500, 700); p.lineTo(0, 700); p.close()
+  const font = new opentype.Font({ familyName: 'Tiny', styleName: 'Regular', unitsPerEm: 1000, ascender: 800, descender: -200, glyphs: [new opentype.Glyph({ name: '.notdef', advanceWidth: 500, path: new opentype.Path() }), new opentype.Glyph({ name: 'A', unicode: 65, advanceWidth: 600, path: p })] })
+  ;(await import('node:fs')).writeFileSync(path, Buffer.from(font.toArrayBuffer()))
+  await page.evaluate(() => localStorage.setItem('handfont:lang', 'custom'))
+  await page.reload()
+  await openMenu(page, /Create/)
+  await page.locator('.menulist button', { hasText: 'From a font' }).click()
+  await page.locator('.modal input[type=file]').setInputFiles(path)
+  await expect(page.locator('.modal')).toContainText('has no keys yet')
+  await expect(page.getByRole('button', { name: /Set up the keys/ })).toBeVisible()
+  await page.getByRole('button', { name: /Set up the keys/ }).click()
+  await expect(page.locator('.modal')).toContainText('Your own keyboard')
 })

@@ -8,10 +8,12 @@ interface Props {
   sample: string
   onApply: (letters: Record<string, { d: string; anchors?: { L?: [number, number]; R?: [number, number] } }>) => void
   onClose: () => void
+  /** for My own keyboard without keys yet: open the keys setup */
+  onSetup?: () => void
 }
 
 /** Pick a font installed on the computer; its letters fill the keyboard as drawings you can edit with every tool. */
-export function SystemFonts({ slots, store, sample, onApply, onClose }: Props) {
+export function SystemFonts({ slots, store, sample, onApply, onClose, onSetup }: Props) {
   const [fonts, setFonts] = useState<LocalFont[] | null>(null)
   const [err, setErr] = useState('')
   const [q, setQ] = useState('')
@@ -107,7 +109,17 @@ export function SystemFonts({ slots, store, sample, onApply, onClose }: Props) {
             </div>
           </div>
         )}
-        {chosen && (
+        {chosen && slots.length === 0 && (
+          <div className="cap-body">
+            <p><b>{chosen.name}</b> is ready, but this language has no keys yet, so there is nothing to fill.</p>
+            <p className="hint">You are on <b>My own keyboard</b>, which starts empty. Either set up its keys first (you can pick the characters from this font), or choose a language that already has a keyboard (English, Russian, Farsi, Arabic) in the language list at the top left of the side menu.</p>
+            <div className="brow">
+              {onSetup && <button className="primary" onClick={onSetup}>⌨ Set up the keys</button>}
+              <button onClick={() => setChosen(null)}>← Other font</button>
+            </div>
+          </div>
+        )}
+        {chosen && slots.length > 0 && (
           <div className="cap-body">
             <p><b>{chosen.name}</b>: {Object.keys(chosen.letters).length} of {slots.length} letters found{Object.keys(chosen.borrowed).length ? `, ${Object.keys(chosen.borrowed).length} of them borrowed from ${[...new Set(Object.values(chosen.borrowed))].join(', ')} because this font does not have them` : ''}{chosen.missing.length ? ` · ${chosen.missing.length} could not be found in any font and stay as they are` : ''}.</p>
             <div className="fontgrid" dir="rtl">
