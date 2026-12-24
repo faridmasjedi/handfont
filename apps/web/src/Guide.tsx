@@ -66,7 +66,7 @@ export const GUIDE: Topic[] = [
     id: 'size', icon: '⇕', title: 'Size and boldness of one letter',
     intro: 'The Size tab fine-tunes a single letter.',
     items: [
-      { h: 'Size', t: '50–180%. Makes this one letter bigger or smaller than the others.' },
+      { h: 'Size', t: '10–200%. Makes this one letter bigger or smaller than the others.' },
       { h: 'Boldness', t: 'Thicker or thinner strokes for this letter only. Reset both puts them back.' },
       { h: 'Note', t: 'These apply once the letter is saved. “Same size for all letters” in the Style tab overrides single-letter sizes.' },
     ],

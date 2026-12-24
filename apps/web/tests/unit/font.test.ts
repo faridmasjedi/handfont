@@ -59,6 +59,20 @@ describe('buildFont', () => {
     expect(opentype.parse(r.data).glyphs.length).toBeGreaterThan(5)
   })
 
+  it('builds with a letter at the smallest (10%) and the largest (200%) size', () => {
+    for (const pct of [10, 200]) {
+      const r = buildFont('Sizes', fa.slots, store, { ...base, sizes: { '628:init': pct, '627:isol': pct } })
+      expect(r.failed).toEqual([])
+      expect(opentype.parse(r.data).charToGlyph('\u0627').index).toBeGreaterThan(0)
+    }
+    const h = (pct: number) => {
+      const g = opentype.parse(buildFont('Sizes', fa.slots, store, { ...base, sizes: { '627:isol': pct } }).data).charToGlyph('\u0627').getBoundingBox()
+      return g.y2 - g.y1
+    }
+    expect(h(200) / h(100)).toBeCloseTo(2, 0)
+    expect(h(10) / h(100)).toBeCloseTo(0.1, 1)
+  })
+
   it('keeps the exact outline in exact mode', () => {
     const { data } = buildFont('Exact', fa.slots, { '627:isol': bar(100, 100, 120, 400) }, { ...base, mode: 'exact' })
     const g = opentype.parse(data).charToGlyph('\u0627')
