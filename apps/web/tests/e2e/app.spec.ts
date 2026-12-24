@@ -187,6 +187,7 @@ test('the Read tab explains what it needs, and the guide describes it', async ({
   await page.locator('.navbtn', { hasText: 'Read' }).click()
   await expect(page.locator('.readtab')).toContainText('A picture of text in your font')
   await expect(page.locator('.readtab')).toContainText('You have not drawn any letters yet')
+  await expect(page.getByRole('button', { name: 'Try an example' })).toBeVisible()
   // a picture without any letters drawn: asked to draw first
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')
   await page.locator('.readbar input[type=file]').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: png })

@@ -130,6 +130,8 @@ export const GUIDE: Topic[] = [
       { h: 'The first time takes a few seconds', t: 'The app first writes about 50,000 candidate words with your font. It does this once for each version of your font, with a progress counter. After you change a letter, press Read again.' },
       { h: 'Choosing the font to write with', t: 'The box “Write it with” takes any font name; “My fonts…” lists the fonts on your computer (Chrome and Edge ask permission). The default for Farsi is Geeza Pro, then Tahoma.' },
       { h: 'Languages', t: 'Farsi first (it has a word list of 30,000 common words). English comes next.' },
+      { h: 'What it cannot read', t: 'Pen on paper. Real handwriting changes from one letter to the next, and ruled lines and shadows in a photo get in the way. Reading that would need a different, much heavier kind of program. This tab is for text set in your font: typed in a text editor with your font installed, or the “Try an example” button.' },
+      { h: 'Try an example', t: 'The button next to “Choose a picture” writes a few lines with your font and reads them back, so you can see how it works before you use your own picture.' },
       { h: 'Tips', t: 'Use a sharp picture where the text is dark on a light background and the lines are about straight. A big, clear screenshot works best. Words stuck together or very faint will be red or yellow.' },
     ],
   },

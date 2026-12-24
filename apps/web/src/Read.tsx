@@ -20,6 +20,7 @@ interface Loaded { url: string; w: number; h: number; ink: Uint8Array }
 const DEFAULT_OUT: Record<string, string> = { fa: 'Geeza Pro, Tahoma, Arial' }
 const FALLBACK_FONTS = ['Geeza Pro', 'Tahoma', 'Arial', 'Times New Roman', 'Helvetica', 'Baghdad', 'Damascus', 'Al Bayan']
 const WORD_LIST: Record<string, string> = { fa: 'words/fa.txt' }
+const EXAMPLE: Record<string, string[]> = { fa: ['من امروز به خانه رفتم', 'کتاب را خواندم و بعد', 'سلام دنیا، این دست‌خط من است.'] }
 const learnedKey = (lang: string) => `handfont:read:words:${lang}`
 const loadLearned = (lang: string): string[] => { try { return JSON.parse(localStorage.getItem(learnedKey(lang)) ?? '[]') } catch { return [] } }
 
@@ -56,7 +57,7 @@ export function Read({ langId, rtl, fontKey, family, drawn }: Props) {
   const [note, setNote] = useState('')
   const [draft, setDraft] = useState('')
 
-  const choose = async (file?: File | null) => {
+  const choose = async (file?: Blob | null) => {
     if (!file) return
     setError('')
     if (!drawn) return setError('Draw some letters first (or fill the keyboard from a font): I read the picture with your own font.')
@@ -161,6 +162,26 @@ export function Read({ langId, rtl, fontKey, family, drawn }: Props) {
     setBusy('')
   }
 
+  // a few lines in the person's own font, to try the tab with
+  const example = async () => {
+    if (!drawn) return setError('Draw some letters first (or fill the keyboard from a font): the example is written with your font.')
+    await document.fonts.load(`64px "${family}"`)
+    const lines = EXAMPLE[langId] ?? []
+    const cv = document.createElement('canvas')
+    cv.width = 1300
+    cv.height = 150 * lines.length + 60
+    const c = cv.getContext('2d')!
+    c.fillStyle = '#fff'
+    c.fillRect(0, 0, cv.width, cv.height)
+    c.fillStyle = '#111'
+    c.font = `64px "${family}"`
+    c.direction = rtl ? 'rtl' : 'ltr'
+    c.textAlign = rtl ? 'right' : 'left'
+    lines.forEach((l, i) => c.fillText(l, rtl ? 1240 : 60, 110 + i * 150))
+    const blob = await new Promise<Blob | null>((r) => cv.toBlob(r))
+    await choose(blob)
+  }
+
   // the person's font changed (a letter was edited): the reading is out of date
   const stale = reader.current && reader.current.key !== (fontKey ?? '') && items.length > 0
 
@@ -230,10 +251,14 @@ export function Read({ langId, rtl, fontKey, family, drawn }: Props) {
             <datalist id="outfonts">{fonts.map((f) => <option key={f} value={f} />)}</datalist>
           </label>
           <button onClick={showFonts} title="List the fonts on this computer (the browser asks first)">My fonts…</button>
+          <button onClick={example} disabled={!!busy} title="Write a few lines with your font and read them: a quick way to see how it works">Try an example</button>
           {loaded && <button onClick={() => recognise(loaded.ink, loaded.w, loaded.h).catch((e) => { setError(String(e)); setBusy('') })} disabled={!!busy}>Read again</button>}
         </div>
         {busy && <p className="hint"><span className="spin sm" /> {busy}</p>}
         {error && <p className="err">{error}</p>}
+        {!busy && items.length > 0 && (items.length === 1 || counts.unknown > items.length * 0.6) && (
+          <p className="redhint">I could hardly read anything. This tab reads <b>text set in your font</b> (typed, or a screenshot of a printout). It cannot read pen on paper, handwriting that changes from letter to letter, or a photo with ruled lines. Press <b>Try an example</b> to see how it should look.</p>
+        )}
         {stale && !busy && <p className="redhint">Your font changed since the last reading. Press “Read again”.</p>}
         {!drawn && <p className="redhint">You have not drawn any letters yet, so I have nothing to compare the picture with.</p>}
       </div>
