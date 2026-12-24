@@ -262,7 +262,7 @@ export function Editor({ slot, siblings, versions, onAddVersion, store, anchors,
                   <div className="sizerow">
                     <label>
                       Size
-                      <input type="range" min={50} max={180} value={draft.size} onChange={(e) => setField('size', +e.target.value)} />
+                      <input type="range" min={10} max={200} value={draft.size} onChange={(e) => setField('size', +e.target.value)} />
                       <span>{draft.size}%</span>
                     </label>
                     <label>
