@@ -41,6 +41,12 @@ const NEIGHBOURS = [0x0628, 0x0646, 0x062a, 0x0633, 0x06cc, 0x0645]
 /** Four or five short words with the letter in the form being edited, so the person sees it in use. */
 export function sampleFor(slot: GlyphSlot, store: Record<string, string>): string {
   const c = slot.form === 'single' ? slot.label.replace(/\(.*/, '') : String.fromCodePoint(slot.base)
+  if (slot.mark) {
+    // a mark is shown on letters that are drawn already (the letters themselves come from the font)
+    const have = NEIGHBOURS.filter((n) => store[`${n.toString(16)}:isol`] || store[`${n.toString(16)}:init`])
+    const bases = (have.length ? have : NEIGHBOURS).map((n) => String.fromCodePoint(n) + String.fromCodePoint(slot.base))
+    return [...bases, ...bases].slice(0, 5).join(' ')
+  }
   if (slot.onLine) return [c + c, c + c + c, c, c + c + c + c, c + c].join(' ')
   if (slot.form === 'single' || slot.form === 'isol') return [c, c + c, c, c + c + c].join(' ')
   const ch = (form: string, i: number) => {

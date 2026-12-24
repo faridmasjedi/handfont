@@ -26,7 +26,7 @@ The same guide is inside the app, on the **📖 Guide** tab.
 - Give your font a name (top right) before you export.
 
 ### 2. The Letters tab
-- The keyboard is your to-do list. White key: nothing drawn. Yellow: some forms. Green: every form.
+- The keyboard is your to-do list, in pages: letters, a **123** page with that language's own digits, then symbols and more symbols. White key: nothing drawn. Yellow: some forms. Green: every form.
 - Keys you have drawn show your own handwriting.
 - The **Live preview** writes a sample sentence in your font. After a change, **Changed letters** shows just those letters inside short words, with a normal-font copy beneath for reading.
 
@@ -35,14 +35,14 @@ Click a key; a window opens with the pad on the left and the controls on the rig
 
 | Tab | What it does |
 | --- | --- |
-| **✎ Draw** | Pen, Eraser, Shape (line, box, oval, smooth curve; Shift = straight/square/round; Filled), Fill bucket. |
+| **✎ Draw** | Brush, Eraser, Shape (line, box, oval, smooth curve; Shift = straight/square/round; Filled), Fill bucket. |
 | **⬚ Select** | Select parts with a box or a curve. **Beautify** (curves, same width, boldness) with an *Apply* button. |
 | **✥ Move** | Move the letter or one part, Centre, a **rotation dial** (Shift = 15° steps) and Flip. |
 | **▭ Parts** | **Border** (space left/right, stretch top/bottom), **Main part** (the part on the line that joins neighbours), **Other parts** (marks and dots, placed relative to the main part). |
 | **⇕ Size** | Size 50–180% and boldness of this one letter. |
 | **? Help** | Short reminders. |
 
-- **Brushes:** Pen, Pencil, Marker, Brush (speed), Calligraphy (angle), and artistic ones: **Watercolour**, **Spray**, **Charcoal**,
+- **Brushes** (your choice stays from letter to letter): Pen, Pencil, Marker, Ink brush (speed), Calligraphy (angle), and artistic ones: **Watercolour**, **Spray**, **Charcoal**,
   **Dry brush**, **Sketch**, **Dotted line**. Everything is solid black and white because the drawing becomes the font outline.
 - Undo/redo, **Clear** and **Photo** (use a picture as the base) are always at the top.
 - The red **writing line** and the green **Start** / red **End** dots tell the font where the letter sits and joins.
@@ -75,6 +75,19 @@ Type any text; select words for Italic/Underline. Click a letter in the handwrit
 - **Save project / Open project**, **Export font** (`.otf`), **Export italic** (side menu), **Reset**.
 - **Mac:** double-click the font, then *Install* in Font Book. **Windows:** right-click the font, then *Install*.
 - Word, Pages, browsers, Illustrator and InDesign join Persian/Arabic letters correctly; a very simple app without Arabic support shows separate letters.
+
+### 9. Other languages and your own alphabet
+- **Your language is in the list:** choose Farsi, Arabic, English (with accents) or Russian in the language list at the top of the side menu.
+- **Start from any font, for any language:** *Create ▾ → From a font*, pick an installed font or choose a font file (`.ttf`, `.otf`, `.woff`), press
+  *Fill the whole keyboard*, then change any letter or replace it with your own writing.
+- **Your language is not in the list:** choose **⌨ My own keyboard**, then *Create ▾ → Set up keys*. Name the language, tick *Writes right to left* if needed,
+  type each key's normal and Shift character (or pick them from a font, or paste your alphabet and press *Fill keys in order*), then *Save keyboard*.
+  Draw each key by hand, or fill them from a font and adjust.
+
+### 10. Symbols and punctuation
+Every language has symbol pages next to its letters: all keyboard symbols `! " # $ % & ' ( ) * + , - . / : ; < = > ? @ [ \ ] ^ _ \` { | } ~`,
+digits, typographic marks (`« » “ ” ‘ ’ – — … • § ¶ © ® ™ ° ± × ÷ € £ ¥ № ¿ ¡`), Farsi/Arabic marks and digits, and accented letters for English.
+Symbols stay where you draw them against the writing line. Farsi and Arabic also have a **Marks** page with every vowel sign (fatha, kasra, damma, tanwin, shadda, sukun and more): draw each once, or bring them in with *From a font*, and the font places them on any letter, even stacked on a shadda.
 
 ---
 

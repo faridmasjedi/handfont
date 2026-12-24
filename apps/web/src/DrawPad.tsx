@@ -47,10 +47,12 @@ export function DrawPad({ slot, existing, anchors, onAnchors, baseline, onBaseli
   const [dirty, setDirtyState] = useState(false)
   const [tool, setTool] = useState<'pen' | 'eraser' | 'move' | 'area' | 'shape' | 'fill'>('pen')
   type Brush = 'round' | 'pencil' | 'marker' | 'brush' | 'calli' | 'water' | 'spray' | 'charcoal' | 'dry' | 'sketch' | 'dots'
-  const [brush, setBrush] = useState<Brush>('round')
-  const [nib, setNib] = useState(40) // calligraphy nib angle, degrees
-  const [shapeKind, setShapeKind] = useState<'line' | 'rect' | 'oval' | 'curve'>('line')
-  const [shapeFill, setShapeFill] = useState(false)
+  // the person's choices stay while they move from letter to letter (and after a reload)
+  const saved = <T,>(key: string, def: T): T => { try { const v = localStorage.getItem('handfont:draw:' + key); return v === null ? def : (JSON.parse(v) as T) } catch { return def } }
+  const [brush, setBrush] = useState<Brush>(() => saved<Brush>('brush', 'round'))
+  const [nib, setNib] = useState(() => saved('nib', 40)) // calligraphy nib angle, degrees
+  const [shapeKind, setShapeKind] = useState<'line' | 'rect' | 'oval' | 'curve'>(() => saved('shapeKind', 'line'))
+  const [shapeFill, setShapeFill] = useState(() => saved('shapeFill', false))
   const [curveN, setCurveN] = useState(0)
   const strokeRef = useRef<null | { last: Pt2; t: number; w: number; acc: number }>(null)
   const shapeDrag = useRef<null | { start: Pt2; base: ImageData }>(null)
@@ -83,8 +85,9 @@ export function DrawPad({ slot, existing, anchors, onAnchors, baseline, onBaseli
   const [opt, setOpt] = useState({ curves: true, even: true, bold: false })
   const [boldAmt, setBoldAmt] = useState(4)
   const [, setPanel] = useState(false)
-  const [penSize, setPenSize] = useState(14)
-  const [eraserSize, setEraserSize] = useState(32)
+  const [penSize, setPenSize] = useState(() => saved('penSize', 14))
+  const [eraserSize, setEraserSize] = useState(() => saved('eraserSize', 32))
+  useEffect(() => { for (const [k, v] of Object.entries({ brush, nib, shapeKind, shapeFill, penSize, eraserSize })) localStorage.setItem('handfont:draw:' + k, JSON.stringify(v)) }, [brush, nib, shapeKind, shapeFill, penSize, eraserSize])
   const [ver, force] = useState(0)
   const svgRef = useRef<SVGSVGElement>(null)
 
@@ -1137,7 +1140,7 @@ export function DrawPad({ slot, existing, anchors, onAnchors, baseline, onBaseli
       )}
       <div className="toolbar">
         {(simple || (tool !== 'area' && tool !== 'move')) && <div className="seg">
-          <button className={tool === 'pen' ? 'on' : ''} onClick={() => setTool('pen')}>✎ Pen</button>
+          <button className={tool === 'pen' ? 'on' : ''} onClick={() => setTool('pen')}>✎ Brush</button>
           <button className={tool === 'eraser' ? 'on' : ''} onClick={() => setTool('eraser')}>⌫ Eraser</button>
           <button className={tool === 'shape' ? 'on' : ''} onClick={() => setTool('shape')} title="Draw a line, box, oval or a smooth curve">▱ Shape</button>
           <button className={tool === 'fill' ? 'on' : ''} onClick={() => setTool('fill')} title="Click inside a closed outline to fill it (click on ink to turn it into empty space)">🪣 Fill</button>
@@ -1167,10 +1170,10 @@ export function DrawPad({ slot, existing, anchors, onAnchors, baseline, onBaseli
         {tool === 'pen' && (
           <span className="sz movehelp">
             <select value={brush} onChange={(e) => setBrush(e.target.value as Brush)} title="Pen type">
-              <option value="round">Pen (round)</option>
+              <option value="round">Pen (round, even)</option>
               <option value="pencil">Pencil (thin)</option>
               <option value="marker">Marker (square)</option>
-              <option value="brush">Brush (speed &amp; pressure)</option>
+              <option value="brush">Ink brush (speed &amp; pressure)</option>
               <option value="calli">Calligraphy (flat nib)</option>
               <option value="water">Watercolour (pale wash, dark rim)</option>
               <option value="spray">Spray (soft mist of dots)</option>
@@ -1196,7 +1199,7 @@ export function DrawPad({ slot, existing, anchors, onAnchors, baseline, onBaseli
             {shapeKind !== 'curve' && <small>hold Shift for straight / square / round</small>}
           </span>
         )}
-        <label className="sz" title={tool !== 'eraser' ? 'Pen size' : 'Eraser size'}>
+        <label className="sz" title={tool !== 'eraser' ? 'Brush size' : 'Eraser size'}>
           <i className="dotpreview" style={{ width: Math.max(4, (tool !== 'eraser' ? penSize : eraserSize) * 0.7), height: Math.max(4, (tool !== 'eraser' ? penSize : eraserSize) * 0.7), background: tool !== 'eraser' ? '#111827' : '#fff', borderColor: tool !== 'eraser' ? '#111827' : '#98a2b3' }} />
           <input
             type="range"

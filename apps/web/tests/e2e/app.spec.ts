@@ -132,3 +132,22 @@ test('a project can be saved and opened again', async ({ page }) => {
   await expect(page.locator('.stat', { hasText: 'Letters drawn' })).toContainText('1')
   await expect(page.locator('.name')).toHaveValue('Round trip')
 })
+
+test('the chosen brush stays when you move to another letter', async ({ page }) => {
+  await openLetter(page)
+  await page.locator('.toolbar select').selectOption('charcoal')
+  await page.getByRole('button', { name: /^(Cancel|Close)$/ }).click()
+  await page.locator('.key', { hasText: 'ا' }).first().click()
+  await page.locator('.popover .form').first().click()
+  await expect(page.locator('.toolbar select')).toHaveValue('charcoal')
+})
+
+test('numbers are on their own keyboard page, once', async ({ page }) => {
+  const pages = await page.locator('.layers button').allTextContents()
+  expect(pages).toContain('123')
+  // not among the letters
+  const onLetters = await page.locator('.key .kl').allTextContents()
+  expect(onLetters.filter((t) => /^[0-9۰-۹]$/.test(t))).toHaveLength(0)
+  await page.locator('.layers button', { hasText: '123' }).click()
+  expect(await page.locator('.key').count()).toBe(10) // Persian digits only
+})
