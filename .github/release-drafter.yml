@@ -1,0 +1,44 @@
+name-template: 'v$RESOLVED_VERSION'
+tag-template: 'v$RESOLVED_VERSION'
+template: |
+  ## What's new
+
+  $CHANGES
+
+  **Full changelog:** https://github.com/$OWNER/$REPOSITORY/compare/$PREVIOUS_TAG...v$RESOLVED_VERSION
+
+  The app is online at https://$OWNER.github.io/$REPOSITORY/ once this release is published.
+categories:
+  - title: '✨ New features'
+    labels: [feature, enhancement]
+  - title: '🐛 Fixes'
+    labels: [fix, bug]
+  - title: '🎨 Design'
+    labels: [design, ui]
+  - title: '📖 Guide and docs'
+    labels: [docs, documentation]
+  - title: '🧰 Maintenance'
+    labels: [chore, dependencies, ci]
+change-template: '- $TITLE (#$NUMBER) @$AUTHOR'
+change-title-escapes: '\<*_&'
+version-resolver:
+  major:
+    labels: [major, breaking]
+  minor:
+    labels: [feature, enhancement, minor]
+  patch:
+    labels: [fix, bug, docs, documentation, chore, dependencies, ci, design, ui, patch]
+  default: patch
+autolabeler:
+  - label: feature
+    branch: ['/^feat(ure)?[/-].+/']
+    title: ['/^feat/i']
+  - label: fix
+    branch: ['/^fix[/-].+/']
+    title: ['/^fix/i']
+  - label: docs
+    files: ['*.md', 'README.md', 'apps/web/src/Guide.tsx']
+  - label: ci
+    files: ['.github/**']
+  - label: dependencies
+    branch: ['/^dependabot[/-].+/']

@@ -1,0 +1,76 @@
+name: Release
+
+# Runs when you publish a release (the draft made by Release drafter): it re-runs every check, attaches the built site to the
+# release, and puts the app on GitHub Pages.
+on:
+  release:
+    types: [published]
+  workflow_dispatch: # redeploy the page by hand
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-pages
+  cancel-in-progress: false
+
+jobs:
+  approve:
+    name: Approval
+    runs-on: ubuntu-latest
+    environment: ${{ github.actor == github.repository_owner && 'owner' || 'needs-approval' }}
+    steps:
+      - run: echo "Approved to release"
+
+  checks:
+    needs: approve
+    uses: ./.github/workflows/ci.yml
+    with:
+      gated: false # approved above already
+
+  build:
+    name: Build the site
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # attach the zip to the release
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+        env:
+          VITE_BASE: /${{ github.event.repository.name }}/
+      - run: cp dist/index.html dist/404.html # so a refreshed or shared link still opens the app
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/web/dist
+      - name: Attach the site to the release
+        if: github.event_name == 'release'
+        working-directory: apps/web
+        run: |
+          (cd dist && zip -qr "../handfont-site-${{ github.event.release.tag_name }}.zip" .)
+          gh release upload "${{ github.event.release.tag_name }}" "handfont-site-${{ github.event.release.tag_name }}.zip" --clobber
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

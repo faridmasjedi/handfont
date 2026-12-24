@@ -1,0 +1,84 @@
+import opentype from 'opentype.js'
+import { describe, expect, it } from 'vitest'
+import { buildFont, type BuildOptions } from '../../src/lib/fontBuilder'
+import { importFont } from '../../src/lib/importFont'
+import { readTable } from '../../src/lib/sfnt'
+import { getLang } from '../../src/langs'
+
+const fa = getLang('fa')
+// A simple filled stroke in pad pixels (400 x 500, writing line at y = 400).
+const bar = (x1: number, y1: number, x2: number, y2: number) => `M ${x1} ${y1} L ${x2} ${y1} L ${x2} ${y2} L ${x1} ${y2} Z`
+const store: Record<string, string> = {
+  '627:isol': bar(190, 150, 214, 400), // alef
+  '627:fina': bar(190, 150, 214, 400),
+  '628:isol': bar(60, 380, 340, 404) + ' ' + bar(190, 430, 210, 450), // beh with a dot
+  '628:init': bar(0, 380, 300, 404) + ' ' + bar(150, 430, 170, 450),
+  '628:medi': bar(0, 380, 400, 404) + ' ' + bar(190, 430, 210, 450),
+  '628:fina': bar(0, 380, 300, 404) + ' ' + bar(150, 430, 170, 450),
+  '6cc:isol': bar(60, 380, 340, 404),
+}
+const base: BuildOptions = { mode: 'natural', weight: 0, italic: false }
+const glyphNames = (data: ArrayBuffer) => {
+  const font = opentype.parse(data)
+  return Array.from({ length: font.glyphs.length }, (_, i) => font.glyphs.get(i).name)
+}
+
+describe('buildFont', () => {
+  it('builds a readable OpenType font with the letters that were drawn', () => {
+    const r = buildFont('Test Hand', fa.slots, store, base)
+    expect(r.failed).toEqual([])
+    expect(r.drawn).toBe(Object.keys(store).length)
+    const font = opentype.parse(r.data)
+    expect((font.names as any).windows.fontFamily.en).toBe('Test Hand')
+    expect(font.charToGlyph('\u0627').index).toBeGreaterThan(0) // alef
+    expect(font.charToGlyph('\u0628').index).toBeGreaterThan(0) // beh
+  })
+
+  it('includes the joining rules for Arabic script', () => {
+    const { data } = buildFont('Test Hand', fa.slots, store, base)
+    const gsub = readTable(data, 'GSUB')
+    expect(gsub && gsub.length).toBeTruthy()
+    expect(glyphNames(data)).toEqual(expect.arrayContaining(['u628', 'ufe91', 'ufe92', 'ufe90']))
+  })
+
+  it('still has a plain glyph for a letter drawn only in its middle form', () => {
+    const { data } = buildFont('Test Hand', fa.slots, { '628:medi': store['628:medi'] }, base)
+    const font = opentype.parse(data)
+    expect(font.charToGlyph('\u0628').index).toBeGreaterThan(0)
+  })
+
+  it.each([
+    ['uniform', { mode: 'uniform' as const, weight: 40 }],
+    ['exact outline', { mode: 'exact' as const }],
+    ['same size and smooth joins', { evenAll: true, smoothJoins: true }],
+    ['same boldness and italic', { sameWeight: true, italic: true }],
+    ['per-letter settings', { sizes: { '628:init': 120 }, pads: { '627:isol': [10, 10] as [number, number] }, baselines: { '628:isol': 380 }, bolds: { '627:isol': 6 } }],
+  ])('builds with %s', (_name, extra) => {
+    const r = buildFont('Test Hand', fa.slots, store, { ...base, ...extra })
+    expect(r.failed).toEqual([])
+    expect(opentype.parse(r.data).glyphs.length).toBeGreaterThan(5)
+  })
+
+  it('keeps the exact outline in exact mode', () => {
+    const { data } = buildFont('Exact', fa.slots, { '627:isol': bar(100, 100, 120, 400) }, { ...base, mode: 'exact' })
+    const g = opentype.parse(data).charToGlyph('\u0627')
+    const b = g.getBoundingBox()
+    expect(b.y2 - b.y1).toBeCloseTo(600, 0) // 300 pad pixels = 600 font units
+    expect(b.x2 - b.x1).toBeCloseTo(40, 0)
+  })
+
+  it('adds versions of a letter as extra glyphs', () => {
+    const r = buildFont('Test Hand', [...fa.slots, ...fa.slots.filter((s) => s.key === '628:medi').map((s) => ({ ...s, key: '628:medi~1', variantOf: '628:medi', variant: 1 }))], { ...store, '628:medi~1': bar(0, 370, 400, 410) }, base)
+    expect(r.failed).toEqual([])
+    expect(glyphNames(r.data).some((n) => n.includes('.alt'))).toBe(true)
+  })
+
+  it('embeds the project and importFont brings it back', () => {
+    const project = { v: 1, name: 'Round trip', store, sizes: { '628:init': 110 } }
+    const { data } = buildFont('Round Trip', fa.slots, store, { ...base, project })
+    const res = importFont(data, fa.slots)
+    expect(res.project?.name).toBe('Round trip')
+    expect(Object.keys(res.project.store)).toHaveLength(Object.keys(store).length)
+    expect(res.project.sizes['628:init']).toBe(110)
+  })
+})
