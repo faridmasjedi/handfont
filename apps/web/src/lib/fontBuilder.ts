@@ -89,7 +89,10 @@ function finishGlyphs(items: Prepared[], opts: BuildOptions): Map<string, Finish
     .map((i) => { const b = box(body(i.st)); return b.y2 - b.y1 })
     .filter((h) => h > 20)
   const g = hs.length ? Math.min(3, Math.max(0.5, TARGET_H / median(hs))) : 1
-  for (const it of items) it.st = mapS(it.st, ([x, y]) => [x * g, y * g])
+  for (const it of items) {
+    const k = (opts.sizes?.[it.slot.key] ?? 100) / 100 // the letter's own size
+    it.st = mapS(it.st, ([x, y]) => [x * g * k, y * g * k])
+  }
 
   // 2. same-kind glyphs (form + size class) are scaled to the group's median height
   const groups = new Map<string, number[]>()
@@ -214,10 +217,10 @@ function makeGlyph(name: string, unicode: number | undefined, f: Finished) {
 }
 
 /** Path data (M L C Q Z, absolute or relative) to font commands, y flipped. */
-function parseOutline(d: string, dx: number): any[] {
+function parseOutline(d: string, dx: number, base = BASELINE_Y): any[] {
   const toks = d.match(/[MLHVCSQTZmlhvcsqtz]|-?\d*\.?\d+(?:e-?\d+)?/g) ?? []
   const out: any[] = []
-  const X = (x: number) => (x - dx) * SCALE, Y = (y: number) => (BASELINE_Y - y) * SCALE
+  const X = (x: number) => (x - dx) * SCALE, Y = (y: number) => (base - y) * SCALE
   let i = 0, cmd = '', cx = 0, cy = 0, sx = 0, sy = 0
   const n = () => +toks[i++]
   while (i < toks.length) {
@@ -237,7 +240,7 @@ function parseOutline(d: string, dx: number): any[] {
 }
 
 /** Exact mode: the drawn outline goes into the font untouched, one scale for every letter. */
-function finishExact(items: { slot: GlyphSlot; d: string; anchors?: { L?: Pt; R?: Pt } }[]): Map<string, Finished> {
+function finishExact(items: { slot: GlyphSlot; d: string; anchors?: { L?: Pt; R?: Pt } }[], opts: BuildOptions): Map<string, Finished> {
   const res = new Map<string, Finished>()
   for (const { slot, d, anchors } of items) {
     try {
@@ -249,7 +252,18 @@ function finishExact(items: { slot: GlyphSlot; d: string; anchors?: { L?: Pt; R?
       const L = anchors?.L?.[0], R = anchors?.R?.[0]
       const left = joins && L !== undefined ? (slot.joinsLeft ? L : lo) : lo - 15
       const right = joins && R !== undefined ? (slot.joinsRight ? R : hi) : hi + 15
-      res.set(slot.key, { cmds: parseOutline(d, left), advance: Math.max(100, Math.round((right - left) * SCALE)) })
+      // the letter's own settings still apply: its writing line, its size, extra space on the sides that do not join, boldness
+      const k = Math.max(0.05, (opts.sizes?.[slot.key] ?? 100) / 100)
+      const pad = opts.pads?.[slot.key] ?? [0, 0]
+      const padL = slot.joinsLeft ? 0 : pad[0] * SCALE * k, padR = slot.joinsRight ? 0 : pad[1] * SCALE * k
+      let cmds = parseOutline(d, left, opts.baselines?.[slot.key] ?? BASELINE_Y).map((c: any) => {
+        const n = { ...c }
+        for (const [kx, ky] of [['x', 'y'], ['x1', 'y1'], ['x2', 'y2']] as const) if (n[kx] !== undefined) { n[kx] = n[kx] * k + padL; n[ky] = n[ky] * k }
+        return n
+      })
+      const bold = Math.round((opts.bolds?.[slot.key] ?? 0) * 2) / 2
+      if (Math.abs(bold) >= 0.5) cmds = dilateCommands(cmds, bold)
+      res.set(slot.key, { cmds, advance: Math.max(100, Math.round(((right - left) * SCALE) * k + padL + padR)) })
     } catch (e) {
       failed.push(slot.key + ': ' + (e as Error).message)
     }
@@ -283,7 +297,7 @@ export function buildFont(
   const drawnSlots = slots.filter((s) => store[s.key])
   const finished =
     opts.mode === 'exact'
-      ? finishExact(drawnSlots.map((slot) => ({ slot, d: store[slot.key], anchors: opts.anchors?.[slot.key] })))
+      ? finishExact(drawnSlots.map((slot) => ({ slot, d: store[slot.key], anchors: opts.anchors?.[slot.key] })), opts)
       : opts.mode === 'uniform'
       ? finishGlyphs(
           drawnSlots.flatMap((slot) => {

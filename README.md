@@ -39,7 +39,7 @@ Click a key; a window opens with the pad on the left and the controls on the rig
 | **⬚ Select** | Select parts with a box or a curve. **Beautify** (curves, same width, boldness) with an *Apply* button. |
 | **✥ Move** | Move the letter or one part, Centre, a **rotation dial** (Shift = 15° steps) and Flip. |
 | **▭ Parts** | **Border** (space left/right, stretch top/bottom), **Main part** (the part on the line that joins neighbours), **Other parts** (marks and dots, placed relative to the main part). |
-| **⇕ Size** | Size 50–180% and boldness of this one letter. |
+| **⇕ Size** | Size 10–200% and boldness of this one letter. |
 | **? Help** | Short reminders. |
 
 - **Brushes** (your choice stays from letter to letter): Pen, Pencil, Marker, Ink brush (speed), Calligraphy (angle), and artistic ones: **Watercolour**, **Spray**, **Charcoal**,

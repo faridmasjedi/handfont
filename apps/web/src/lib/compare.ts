@@ -173,7 +173,7 @@ export function suggestAll(data: ArrayBuffer, slots: GlyphSlot[], pieces: Piece[
     for (const { s, ratio, dy } of rows) {
       const rel = ratio / mid
       const from = cur.sizes[s.key] ?? 100
-      const to = Math.round(Math.min(180, Math.max(50, from * rel)))
+      const to = Math.round(Math.min(200, Math.max(10, from * rel)))
       if (!opts.evenAll && Math.abs(rel - 1) > 0.12 && to !== from)
         out.push({ kind: 'size', id: 'z' + s.key, key: s.key, label: s.label, form: s.form, note: `${rel > 1 ? 'bigger' : 'smaller'} in your writing`, from: from + '%', to: to + '%', value: to })
       const off = dy - mdy
