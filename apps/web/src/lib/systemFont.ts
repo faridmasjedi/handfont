@@ -17,7 +17,43 @@ export async function listLocalFonts(): Promise<LocalFont[]> {
   return all.map((f: any) => ({ family: f.family, style: f.style, full: f.fullName, blob: () => f.blob() }))
 }
 
-export const parseFont = async (blob: Blob) => opentype.parse(await blob.arrayBuffer())
+/**
+ * Some old Mac fonts (Zapf Dingbats) carry, next to their normal character table, a Mac-only table that the font reader cannot
+ * handle and stops on. This hides such a table (it is renamed to a platform nobody reads), so the normal one is used.
+ * Returns a patched copy.
+ */
+export function patchMacCmap(buf: ArrayBuffer): ArrayBuffer {
+  const out = buf.slice(0)
+  const v = new DataView(out)
+  const n = v.getUint16(4)
+  for (let i = 0; i < n; i++) {
+    const rec = 12 + 16 * i
+    const tag = String.fromCharCode(v.getUint8(rec), v.getUint8(rec + 1), v.getUint8(rec + 2), v.getUint8(rec + 3))
+    if (tag !== 'cmap') continue
+    const at = v.getUint32(rec + 8)
+    const subs = v.getUint16(at + 2)
+    if (subs < 2) continue // it is the only table: nothing better to fall back on
+    for (let k = 0; k < subs; k++) {
+      const head = at + 4 + k * 8
+      const sub = at + v.getUint32(head + 4)
+      if (v.getUint16(head) === 1 && v.getUint16(sub) === 0) v.setUint16(head, 7) // Mac, format 0 -> platform 7 (ignored)
+    }
+  }
+  return out
+}
+
+export const parseFont = async (blob: Blob) => {
+  const buf = await blob.arrayBuffer()
+  try {
+    return opentype.parse(buf)
+  } catch (e) {
+    try {
+      return opentype.parse(patchMacCmap(buf))
+    } catch {
+      throw e
+    }
+  }
+}
 
 const present = (g: Glyph | undefined) => !!g && g.index > 0
 
