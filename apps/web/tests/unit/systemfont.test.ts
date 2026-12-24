@@ -14,6 +14,13 @@ describe('old Mac symbol fonts', () => {
     const r = fontLetters(font, getLang('en').slots)
     expect(Object.keys(r.out).length).toBeGreaterThan(0) // it has its own character table; letters it lacks are borrowed from other fonts
   })
+  it.skipIf(!existsSync('/System/Library/Fonts/Supplemental/Webdings.ttf'))('symbol fonts such as Webdings give their pictures to the keys', () => {
+    const b = readFileSync('/System/Library/Fonts/Supplemental/Webdings.ttf')
+    const font = opentype.parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer)
+    const r = fontLetters(font, getLang('en').slots)
+    expect(Object.keys(r.out).length).toBeGreaterThan(100) // before: none, the pictures sit at U+F020 and up
+    expect(r.out['x:61']).toBeTruthy()
+  })
   it('leaves an ordinary font untouched', () => {
     const f = new opentype.Font({ familyName: 'T', styleName: 'R', unitsPerEm: 1000, ascender: 800, descender: -200, glyphs: [new opentype.Glyph({ name: '.notdef', advanceWidth: 500, path: new opentype.Path() }), new opentype.Glyph({ name: 'A', unicode: 65, advanceWidth: 600, path: new opentype.Path() })] })
     const ab = f.toArrayBuffer()
