@@ -151,3 +151,15 @@ test('numbers are on their own keyboard page, once', async ({ page }) => {
   await page.locator('.layers button', { hasText: '123' }).click()
   expect(await page.locator('.key').count()).toBe(10) // Persian digits only
 })
+
+test('English has a sheet-style "Write a page" and no word-photo menu', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('handfont:lang', 'en'))
+  await page.reload()
+  await expect(page.locator('.key').first()).toBeVisible()
+  await expect(page.locator('.menu > button', { hasText: /Improve/ })).toHaveCount(0)
+  await openMenu(page, /Create/)
+  await page.locator('.menulist button', { hasText: 'Write a page' }).click()
+  await expect(page.locator('.paper .gridrow').first()).toContainText('x o a') // the reference row comes first
+  expect(await page.locator('.paper .gridrow').count()).toBeGreaterThan(5)
+  await expect(page.locator('.modal .chips label', { hasText: 'abc' }).first()).toBeVisible()
+})

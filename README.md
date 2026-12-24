@@ -80,6 +80,7 @@ Type any text; select words for Italic/Underline. Click a letter in the handwrit
 - **Your language is in the list:** choose Farsi, Arabic, English (with accents) or Russian in the language list at the top of the side menu.
 - **Start from any font, for any language:** *Create ▾ → From a font*, pick an installed font or choose a font file (`.ttf`, `.otf`, `.woff`), press
   *Fill the whole keyboard*, then change any letter or replace it with your own writing.
+- **Write a page** also works for **English, Russian and your own keyboard**: a sheet shows the characters to write (a row of `x o a` first, to set the size, then the keyboard pages you choose). Write each row on paper with a clear gap between characters, photograph it, mark the rows (or let the app find them) and tick what to add.
 - **Your language is not in the list:** choose **⌨ My own keyboard**, then *Create ▾ → Set up keys*. Name the language, tick *Writes right to left* if needed,
   type each key's normal and Shift character (or pick them from a font, or paste your alphabet and press *Fill keys in order*), then *Save keyboard*.
   Draw each key by hand, or fill them from a font and adjust.
