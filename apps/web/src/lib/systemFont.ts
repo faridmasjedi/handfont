@@ -68,6 +68,12 @@ function glyphFor(font: Font, s: GlyphSlot): Glyph | undefined {
       return gs.length === 1 ? gs[0] : undefined
     } catch { return undefined }
   }
+  // Symbol fonts (Webdings, Wingdings): the picture for the key "a" is stored at U+F061, not at U+0061. Browsers know this, so
+  // typing "a" in them shows the picture; here the same rule is applied.
+  if (s.form === 'single' && s.code >= 0x20 && s.code <= 0xff) {
+    const sym = font.charToGlyph(String.fromCodePoint(0xf000 + s.code))
+    if (present(sym)) return sym
+  }
   if (s.form === 'single') {
     if (s.code >= 0x06f0 && s.code <= 0x06f9) {
       const arabic = font.charToGlyph(String.fromCodePoint(s.code - 0x06f0 + 0x0660))
