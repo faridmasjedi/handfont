@@ -1,6 +1,6 @@
 // Languages: each one is data (its letters, forms, keyboard, sample). Joined scripts (Persian, Arabic) have
 // letter forms; the others (English, Russian, your own keyboard) have one shape per character.
-import { fa, faExtras, symbolExtras, keyboardRows, slotsFor, slotKeyAt as faKeyAt, formNames, type GlyphSlot, type LangPack, type LetterDef } from './fa'
+import { fa, faExtras, symbolExtras, markExtras, keyboardRows, slotsFor, slotKeyAt as faKeyAt, formNames, type GlyphSlot, type LangPack, type LetterDef } from './fa'
 
 export type KeyRows = (number | 'lam-alef')[][]
 export interface Layer { name: string; rows: KeyRows; ltr?: boolean } // ltr: symbols pages read left to right even in a right-to-left language
@@ -41,16 +41,17 @@ function joinKeyAt(pack: LangPack, extras: { code: number }[], alias: Record<num
 // Keyboard pages with every symbol, shared by the joined scripts (and used as the base of the others)
 const chars = (s: string) => [...s.replace(/ /g, '')].map((c) => c.codePointAt(0)!)
 const SYMBOL_PAGES: { name: string; rows: string[] }[] = [
-  { name: '! ? @', rows: ['! " # $ % & \' ( )', '* + , - / : ; < = >', '? @ [ \\ ] ^ _ ` { |', '} ~ « » ‹ › “ ” ‘ ’'] },
-  { name: '© € ¶', rows: ['„ – — … • · † ‡ § ¶', '© ® ™ ° ± × ÷ € £ ¥', '¢ № ¿ ¡ ‰ ² ³ ½ ¼ ¾ µ', '؛ ٪ ٫ ٬'] },
+  { name: '! ? @', rows: ['. ، ؛ ؟ !', '" # $ % & \' ( )', '* + , - / : ; < = >', '? @ [ \\ ] ^ _ ` { |', '} ~ « » ‹ › “ ” ‘ ’'] },
+  { name: '© € ¶', rows: ['„ – — … • · † ‡ § ¶', '© ® ™ ° ± × ÷ € £ ¥', '¢ № ¿ ¡ ‰ ² ³ ½ ¼ ¾ µ', '٪ ٫ ٬'] },
 ]
 // Numbers live on one page of their own (not on the letters page and not among the symbols)
 const numbersLayer = (...rows: string[]): Layer => ({ name: '123', rows: rows.map(chars), ltr: true })
+const marksLayer: Layer = { name: 'Marks', rows: [[0x064e, 0x064f, 0x0650, 0x064b, 0x064c, 0x064d], [0x0651, 0x0652, 0x0653, 0x0654, 0x0655, 0x0670]], ltr: true }
 const symbolLayers: Layer[] = SYMBOL_PAGES.map((p) => ({ name: p.name, rows: p.rows.map(chars), ltr: true }))
 
 const persian: Lang = {
   id: 'fa', name: 'فارسی (Farsi)', rtl: true, sample: fa.sample, joins: true, capture: true,
-  slots: slotsFor(fa), layers: [{ name: 'فارسی', rows: keyboardRows }, numbersLayer('۱۲۳۴۵۶۷۸۹۰', '1234567890'), ...symbolLayers], keyAt: faKeyAt,
+  slots: slotsFor(fa), layers: [{ name: 'فارسی', rows: keyboardRows }, numbersLayer('۱۲۳۴۵۶۷۸۹۰'), marksLayer, ...symbolLayers], keyAt: faKeyAt,
 }
 
 const arPack: LangPack = {
@@ -71,8 +72,8 @@ const arPack: LangPack = {
     ...Array.from({ length: 10 }, (_, i) => ({ code: 0x0660 + i, label: String(i) })),
     { code: 0x060c, label: '،' }, { code: 0x061f, label: '؟' }, { code: 0x002e, label: '.' },
     { code: 0xfefb, label: 'لا (isolated)' }, { code: 0xfefc, label: 'لا (final)' },
-    ...Array.from({ length: 10 }, (_, i) => ({ code: 0x30 + i, label: String(i) })),
     ...symbolExtras,
+    ...markExtras,
   ],
   tall: new Set([0x0627, 0x0622, 0x0623, 0x0625, 0x0644, 0x0643, 0x0637, 0x0638]),
   hanging: new Set([0x062c, 0x062d, 0x062e, 0x0639, 0x063a, 0x0631, 0x0632, 0x0648, 0x0624, 0x0642, 0x0646, 0x064a, 0x0649, 0x0633, 0x0634, 0x0635, 0x0636, 0x0645, 0x0641, 0x060c]),
@@ -82,11 +83,11 @@ const arRows: KeyRows = [
   [0x0636, 0x0635, 0x062b, 0x0642, 0x0641, 0x063a, 0x0639, 0x0647, 0x062e, 0x062d, 0x062c, 0x062f],
   [0x0634, 0x0633, 0x064a, 0x0628, 0x0644, 0x0627, 0x062a, 0x0646, 0x0645, 0x0643, 0x0637, 0x0630],
   [0x0626, 0x0621, 0x0624, 0x0631, 0x0649, 0x0629, 0x0648, 0x0632, 0x0638, 0x0623, 0x0625, 0x0622],
-  [0x060c, 0x061f, 0x002e, 'lam-alef'],
+  ['lam-alef'],
 ]
 const arabic: Lang = {
   id: 'ar', name: arPack.name, rtl: true, sample: arPack.sample, joins: true, capture: false,
-  slots: slotsFor(arPack), layers: [{ name: 'العربية', rows: arRows }, numbersLayer('١٢٣٤٥٦٧٨٩٠', '1234567890'), ...symbolLayers], keyAt: joinKeyAt(arPack, arPack.extras!),
+  slots: slotsFor(arPack), layers: [{ name: 'العربية', rows: arRows }, numbersLayer('١٢٣٤٥٦٧٨٩٠'), marksLayer, ...symbolLayers], keyAt: joinKeyAt(arPack, arPack.extras!),
 }
 
 // ---------- one shape per character ----------

@@ -26,7 +26,7 @@ The same guide is inside the app, on the **📖 Guide** tab.
 - Give your font a name (top right) before you export.
 
 ### 2. The Letters tab
-- The keyboard is your to-do list, in pages: letters, a **123** page with every digit, then symbols and more symbols. White key: nothing drawn. Yellow: some forms. Green: every form.
+- The keyboard is your to-do list, in pages: letters, a **123** page with that language's own digits, then symbols and more symbols. White key: nothing drawn. Yellow: some forms. Green: every form.
 - Keys you have drawn show your own handwriting.
 - The **Live preview** writes a sample sentence in your font. After a change, **Changed letters** shows just those letters inside short words, with a normal-font copy beneath for reading.
 
@@ -87,7 +87,7 @@ Type any text; select words for Italic/Underline. Click a letter in the handwrit
 ### 10. Symbols and punctuation
 Every language has symbol pages next to its letters: all keyboard symbols `! " # $ % & ' ( ) * + , - . / : ; < = > ? @ [ \ ] ^ _ \` { | } ~`,
 digits, typographic marks (`« » “ ” ‘ ’ – — … • § ¶ © ® ™ ° ± × ÷ € £ ¥ № ¿ ¡`), Farsi/Arabic marks and digits, and accented letters for English.
-Symbols stay where you draw them against the writing line.
+Symbols stay where you draw them against the writing line. Farsi and Arabic also have a **Marks** page with every vowel sign (fatha, kasra, damma, tanwin, shadda, sukun and more): draw each once, or bring them in with *From a font*, and the font places them on any letter, even stacked on a shadda.
 
 ---
 

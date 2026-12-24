@@ -149,5 +149,5 @@ test('numbers are on their own keyboard page, once', async ({ page }) => {
   const onLetters = await page.locator('.key .kl').allTextContents()
   expect(onLetters.filter((t) => /^[0-9۰-۹]$/.test(t))).toHaveLength(0)
   await page.locator('.layers button', { hasText: '123' }).click()
-  expect(await page.locator('.key').count()).toBe(20)
+  expect(await page.locator('.key').count()).toBe(10) // Persian digits only
 })

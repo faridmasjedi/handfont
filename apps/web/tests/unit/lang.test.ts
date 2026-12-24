@@ -49,12 +49,11 @@ describe('outline helpers', () => {
 })
 
 describe('symbols', () => {
-  const ascii = [...'!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~0123456789']
+  const punctuation = [...'!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~']
   const marks = [...'«»“”‘’–—…•©®™°±×÷€£¥§¶']
-  it.each(['fa', 'ar', 'en', 'ru'] as const)('%s has every ASCII punctuation mark and digit, and the common typographic ones', (id) => {
+  it.each(['fa', 'ar', 'en', 'ru'] as const)('%s has every ASCII punctuation mark and the common typographic ones', (id) => {
     const codes = new Set(getLang(id).slots.map((s) => s.code))
-    const missing = [...ascii, ...marks].filter((c) => !codes.has(c.codePointAt(0)!))
-    expect(missing).toEqual([])
+    expect([...punctuation, ...marks].filter((c) => !codes.has(c.codePointAt(0)!))).toEqual([])
   })
   it('every symbol is reachable on a keyboard page', () => {
     for (const id of ['fa', 'ar', 'en', 'ru'] as const) {
@@ -76,16 +75,47 @@ describe('symbols', () => {
 })
 
 describe('numbers', () => {
-  it.each(['fa', 'ar', 'en', 'ru'] as const)('%s shows each digit on one keyboard page only', (id) => {
-    const l = getLang(id)
-    const count = (code: number) => l.layers.filter((p) => p.rows.flat().includes(code)).length
-    for (const d of '0123456789') expect(count(d.codePointAt(0)!)).toBe(1)
-    expect(l.layers.some((p) => p.name === '123')).toBe(true)
+  const pageCount = (id: 'fa' | 'ar' | 'en' | 'ru', code: number) => getLang(id).layers.filter((p) => p.rows.flat().includes(code)).length
+  it.each([['en', 0x30], ['ru', 0x30], ['fa', 0x06f0], ['ar', 0x0660]] as const)('%s shows its own digits on one keyboard page only', (id, zero) => {
+    for (let i = 0; i < 10; i++) expect(pageCount(id, zero + i)).toBe(1)
+    expect(getLang(id).layers.some((p) => p.name === '123')).toBe(true)
   })
-  it('Farsi and Arabic also have their own digits on that page', () => {
-    for (const [id, first] of [['fa', 0x06f1], ['ar', 0x0661]] as const) {
+  it('Farsi and Arabic use only their own digits, not English ones', () => {
+    for (const id of ['fa', 'ar'] as const) {
+      const codes = new Set(getLang(id).slots.map((s) => s.code))
+      for (let i = 0; i < 10; i++) expect(codes.has(0x30 + i)).toBe(false)
+    }
+    expect(getLang('fa').slots.some((s) => s.code === 0x06f5)).toBe(true)
+    expect(getLang('ar').slots.some((s) => s.code === 0x0665)).toBe(true)
+  })
+})
+
+describe('vowel marks', () => {
+  it('Farsi and Arabic have the marks, each flagged as above or below a letter', () => {
+    for (const id of ['fa', 'ar'] as const) {
+      const marks = getLang(id).slots.filter((s) => s.mark)
+      expect(marks.length).toBeGreaterThanOrEqual(12)
+      expect(marks.find((s) => s.code === 0x064e)?.mark).toBe('above') // fatha
+      expect(marks.find((s) => s.code === 0x0650)?.mark).toBe('below') // kasra
+    }
+  })
+})
+
+describe('letters page', () => {
+  it.each(['fa', 'ar'] as const)('%s main keyboard page holds only letters, nothing that is also a symbol', (id) => {
+    const l = getLang(id)
+    const letters = new Set(l.slots.filter((s) => s.form !== 'single').map((s) => s.base))
+    for (const c of l.layers[0].rows.flat()) {
+      if (c === 'lam-alef') continue
+      expect(letters.has(c as number)).toBe(true)
+    }
+  })
+  it('each punctuation mark is on one page only', () => {
+    for (const id of ['fa', 'ar', 'en', 'ru'] as const) {
       const l = getLang(id)
-      expect(l.layers.filter((p) => p.rows.flat().includes(first))).toHaveLength(1)
+      const all = l.layers.flatMap((p) => p.rows.flat())
+      const dup = all.filter((c, i) => all.indexOf(c) !== i)
+      expect(dup).toEqual([])
     }
   })
 })

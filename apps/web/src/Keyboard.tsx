@@ -127,7 +127,7 @@ export function Keyboard({ layers, rtl, slots, store, onPick, onInsert, hand }: 
               )
             })}
           </div>
-          <button className="link" onClick={() => { onInsert(open.group.label === 'لا' ? 'لا' : open.group.label); setOpen(null) }}>
+          <button className="link" onClick={() => { onInsert(open.group.label.replace('\u25cc', '')); setOpen(null) }}>
             Type “{open.group.label}” in the text box
           </button>
         </div>

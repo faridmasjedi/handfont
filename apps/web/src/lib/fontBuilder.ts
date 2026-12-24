@@ -5,6 +5,7 @@ import { strokesFromPath, type Pt } from './skeleton'
 import { dilateCommands, strokesToCommands } from './stroker'
 import { finishNatural, naturalFailed, PEN } from './naturalBuilder'
 import { endProfile, smoothJoinZones } from './smooth'
+import { buildGdef, buildGpos, type BaseSpec, type MarkSpec } from './gpos'
 import { buildGsub, type GsubSpec } from './gsub'
 import { endSlopes, type Slope } from './variants'
 import { addTable, textBytes } from './sfnt'
@@ -313,6 +314,31 @@ export function buildFont(
     }
   }
 
+  // Marks (vowel signs) have no width: each is moved so that its attachment point (bottom centre for a mark above a letter, top centre
+  // for one below) is at 0,0, and the font puts that point on the letter's own anchor.
+  const cmdBox = (cmds: any[]) => {
+    let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity
+    for (const c of cmds) for (const [px, py] of [[c.x, c.y], [c.x1, c.y1], [c.x2, c.y2]] as const) {
+      if (px === undefined || py === undefined) continue
+      x1 = Math.min(x1, px); x2 = Math.max(x2, px); y1 = Math.min(y1, py); y2 = Math.max(y2, py)
+    }
+    return { x1, y1, x2, y2 }
+  }
+  const markSlots = new Map<string, 0 | 1>() // slot key -> class
+  for (const s of drawnSlots) {
+    const f = finished.get(s.key)
+    if (!s.mark || !f || !f.cmds.length) continue
+    const b = cmdBox(f.cmds)
+    const dx = -(b.x1 + b.x2) / 2, dy = s.mark === 'above' ? -b.y1 : -b.y2
+    f.cmds = f.cmds.map((c: any) => {
+      const n = { ...c }
+      for (const [kx, ky] of [['x', 'y'], ['x1', 'y1'], ['x2', 'y2']] as const) if (n[kx] !== undefined) { n[kx] += dx; n[ky] += dy }
+      return n
+    })
+    f.advance = 0
+    markSlots.set(s.key, s.mark === 'above' ? 0 : 1)
+  }
+
   // Base glyphs (what the user types) come first so we can point GSUB at them.
   const baseIndex = new Map<number, number>() // base code -> glyph index
   const glyphOf = new Map<string, number>() // slot key -> glyph index (also for versions)
@@ -425,6 +451,29 @@ export function buildFont(
   let data: ArrayBuffer = font.toArrayBuffer()
   const gsub = buildGsub(spec)
   if (gsub) data = addTable(data, 'GSUB', gsub)
+  // vowel marks: mark-to-base positioning on every letter glyph
+  if (markSlots.size) {
+    const markGlyphs: MarkSpec[] = []
+    for (const [k, cls] of markSlots) { const g = glyphOf.get(k); if (g !== undefined) markGlyphs.push({ glyph: g, cls, anchor: [0, 0] }) }
+    const isMark = new Set(markGlyphs.map((m) => m.glyph))
+    const bases: BaseSpec[] = []
+    glyphs.forEach((g: any, i: number) => {
+      if (i < 3 || isMark.has(i) || !g.path.commands.length) return
+      const b = cmdBox(g.path.commands)
+      const cx = (b.x1 + b.x2) / 2
+      bases.push({ glyph: i, above: [cx, b.y2 + 30], below: [cx, b.y1 - 30] })
+    })
+    // a vowel above a letter that also has a shadda sits on top of the shadda
+    const shadda = glyphOf.get('x:651')
+    const shaddaMark = shadda !== undefined && markSlots.has('x:651') ? glyphs[shadda] : null
+    const stack = shaddaMark ? markGlyphs.filter((m) => m.cls === 0 && m.glyph !== shadda) : []
+    const stackOn: BaseSpec[] = shaddaMark ? [{ glyph: shadda!, above: [0, cmdBox(shaddaMark.path.commands).y2 + 30] }] : []
+    const gpos = buildGpos(markGlyphs, bases, stack, stackOn)
+    if (gpos) {
+      data = addTable(data, 'GPOS', gpos)
+      data = addTable(data, 'GDEF', buildGdef(bases.map((b) => b.glyph), markGlyphs.map((m) => m.glyph)))
+    }
+  }
   // keep the project inside the font (private table) so importing it brings everything back for editing
   if (opts.project) data = addTable(data, 'HFpj', textBytes(JSON.stringify(opts.project)))
   return { data, drawn: drawnSlots.length, total: slots.length, failed: [...failed, ...naturalFailed] }

@@ -19,7 +19,7 @@ export const GUIDE: Topic[] = [
     id: 'letters', icon: '🔠', title: 'The Letters tab',
     intro: 'The keyboard is your list of work. Click a key to draw that letter.',
     items: [
-      { h: 'Pages of the keyboard', t: 'Under the keys there are page tabs: the letters, a 123 page with all the digits, then symbols and more symbols (and accents for English). Digits are only on the 123 page, so each one appears in one place.' },
+      { h: 'Pages of the keyboard', t: 'Under the keys there are page tabs: the letters, a 123 page with the digits of that language, then symbols and more symbols (and accents for English). Digits are only on the 123 page, so each one appears in one place.' },
       { h: 'Key colours', t: 'White: nothing drawn. Yellow: some forms drawn. Green: every form drawn. The little dots under a key show each form.' },
       { h: 'Forms of a letter', t: 'Joining letters have Alone, Start, Middle and End. Click a key and choose a form. A letter that never joins has just one.' },
       { h: 'Your handwriting on the keys', t: 'Keys you have drawn show your own handwriting.' },
@@ -111,10 +111,11 @@ export const GUIDE: Topic[] = [
     intro: 'Every language has pages of symbols next to its letters, so nothing is missing.',
     items: [
       { h: 'Where they are', t: 'On the Letters tab, under the keyboard, use the page tabs (for example “! ? 123”, “© € ¶”). Farsi and Arabic have them too.' },
-      { h: 'What is included', t: 'All keyboard symbols: ! " # $ % & \' ( ) * + , - . / : ; < = > ? @ [ \\ ] ^ _ ` { | } ~ and the digits 0–9. Typographic marks: « » ‹ › “ ” ‘ ’ „ – — … • · † ‡ § ¶ © ® ™ ° ± × ÷ € £ ¥ ¢ № ¿ ¡ ‰ and fractions and superscripts (² ³ ½ ¼ ¾ µ). Farsi and Arabic: ، ؛ ؟ ٪ ٫ ٬, Persian digits ۰–۹ and Arabic-Indic digits ٠–٩.' },
+      { h: 'What is included', t: 'All keyboard symbols: ! " # $ % & \' ( ) * + , - . / : ; < = > ? @ [ \\ ] ^ _ ` { | } ~ Typographic marks: « » ‹ › “ ” ‘ ’ „ – — … • · † ‡ § ¶ © ® ™ ° ± × ÷ € £ ¥ ¢ № ¿ ¡ ‰ and fractions and superscripts (² ³ ½ ¼ ¾ µ). Farsi and Arabic: ، ؛ ؟ ٪ ٫ ٬ and the vowel marks. Digits are on the 123 page: Persian ۰–۹ for Farsi, Arabic-Indic ٠–٩ for Arabic, and 0–9 for English and Russian. Farsi and Arabic do not carry English digits.' },
       { h: 'Accents', t: 'English also has the accented letters of the main European languages: à á â ã ä å æ ç è é ê ë ì í î ï ñ ò ó ô õ ö ø œ ù ú û ü ý ÿ ß and the capitals, on the “é ü ñ” and “É Ü Ñ” pages.' },
       { h: 'Where a symbol sits', t: 'Symbols stay where you draw them against the writing line: draw a quote mark high, a comma below the line. The pad shows guide lines for the height of small letters, capitals and tails.' },
-      { h: 'Not included yet', t: 'Marks that sit on top of another letter (Arabic vowel marks such as fatha and kasra) and the stretching line (tatweel).' },
+      { h: 'Vowel marks (Farsi and Arabic)', t: 'The Marks page has fatha, damma, kasra, the three tanwin, shadda, sukun, maddah, hamza above and below, and the superscript alef. Draw each one once (or use From a font, which brings the font’s own marks). The font puts every mark above or below whatever letter it follows, centred on that letter, and a vowel on a letter with a shadda sits on top of the shadda.' },
+      { h: 'Not included yet', t: 'The stretching line (tatweel, ـ).' },
     ],
   },
   {

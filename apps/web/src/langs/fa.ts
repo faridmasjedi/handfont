@@ -15,7 +15,7 @@ export interface LangPack {
   rtl: boolean
   letters: LetterDef[]
   sample: string
-  extras?: { code: number; label: string; onLine?: boolean }[] // single-shape glyphs (digits, punctuation ...)
+  extras?: { code: number; label: string; onLine?: boolean; mark?: 'above' | 'below' }[] // single-shape glyphs (digits, punctuation ...)
   tall?: Set<number>
   hanging?: Set<number>
   rightOnly?: Set<number> // letters that never join the next letter
@@ -75,16 +75,22 @@ const ASCII_SYMBOLS = '!"#$%&\'()*+,-/:;<=>?@[\\]^_`{|}~'
 const TYPOGRAPHIC = '«»‹›“”‘’„–—…•·†‡§¶©®™°±×÷€£¥¢№¿¡‰²³½¼¾µ'
 const RTL_MARKS = '؛٪٫٬'
 export const symbolExtras: { code: number; label: string; onLine: boolean }[] = [...ASCII_SYMBOLS, ...TYPOGRAPHIC, ...RTL_MARKS].map((c) => ({ code: c.codePointAt(0)!, label: c, onLine: true }))
-const latinDigits = Array.from({ length: 10 }, (_, i) => ({ code: 0x30 + i, label: String(i), onLine: false }))
-export const faExtras: { code: number; label: string; onLine?: boolean }[] = [
+// Vowel marks and other signs that sit on a letter: drawn once, the font puts them above or below any letter.
+const ABOVE = [0x064b, 0x064c, 0x064e, 0x064f, 0x0651, 0x0652, 0x0653, 0x0654, 0x0670]
+const BELOW = [0x064d, 0x0650, 0x0655]
+export const markExtras: { code: number; label: string; onLine: boolean; mark: 'above' | 'below' }[] = [
+  ...ABOVE.map((code) => ({ code, label: '\u25cc' + String.fromCodePoint(code), onLine: true, mark: 'above' as const })),
+  ...BELOW.map((code) => ({ code, label: '\u25cc' + String.fromCodePoint(code), onLine: true, mark: 'below' as const })),
+]
+export const faExtras: { code: number; label: string; onLine?: boolean; mark?: 'above' | 'below' }[] = [
   ...Array.from({ length: 10 }, (_, i) => ({ code: 0x06f0 + i, label: String(i) })),
   { code: 0x060c, label: '،' },
   { code: 0x061f, label: '؟' },
   { code: 0x002e, label: '.' },
   { code: 0xfefb, label: 'لا (isolated)' },
   { code: 0xfefc, label: 'لا (final)' },
-  ...latinDigits,
   ...symbolExtras,
+  ...markExtras,
 ]
 
 export const formNames: FormName[] = ['isol', 'fina', 'init', 'medi']
@@ -105,6 +111,8 @@ export interface GlyphSlot {
   // The letter is placed exactly where it was drawn against the writing line (no joining, descenders and
   // capitals keep their place): Latin, Cyrillic and custom keyboards.
   onLine?: boolean
+  // a sign that sits on top of (or under) the letter before it: the font places it, it has no width of its own
+  mark?: 'above' | 'below'
   // another version of the same letter form (picked by neighbours or by the alternates feature)
   variantOf?: string
   variant?: number
@@ -151,6 +159,7 @@ export function slotsFor(pack: LangPack): GlyphSlot[] {
       anchor: H.has(e.code) ? 'top' : 'bottom',
       cls: (e.code >= d0 && e.code <= d1) || (e.code >= 0x30 && e.code <= 0x39) ? 'digit' : 'normal',
       ...(e.onLine ? { onLine: true } : {}),
+      ...(e.mark ? { mark: e.mark } : {}),
     })
   }
   return slots
@@ -185,7 +194,7 @@ export const keyboardRows: (number | 'lam-alef')[][] = [
   [0x0636, 0x0635, 0x062b, 0x0642, 0x0641, 0x063a, 0x0639, 0x0647, 0x062e, 0x062d, 0x062c, 0x0686],
   [0x0634, 0x0633, 0x06cc, 0x0628, 0x0644, 0x0627, 0x062a, 0x0646, 0x0645, 0x06a9, 0x06af],
   [0x0638, 0x0637, 0x0632, 0x0631, 0x0630, 0x062f, 0x067e, 0x0648, 0x0698],
-  [0x0622, 0x0621, 0x060c, 0x061f, 0x002e, 'lam-alef'],
+  [0x0622, 0x0621, 'lam-alef'],
 ]
 
 export const formInfo: Record<string, { name: string; hint: string }> = {
