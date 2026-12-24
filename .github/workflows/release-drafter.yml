@@ -28,7 +28,7 @@ jobs:
       contents: write       # create or update the draft release
       pull-requests: write  # label pull requests
     steps:
-      - uses: release-drafter/release-drafter@v6
+      - uses: release-drafter/release-drafter@v8
         with:
           config-name: release-drafter.yml
           disable-releaser: ${{ github.event_name == 'pull_request' }}
